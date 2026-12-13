@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Artifact, Warp, WorldArt } from './Biomes'
 import { Dino } from './PixelArt'
-import { beats, clamp, code, contact, entries, portals, worlds, profile, skills, training, tofuSystems, portraitImage, resumeFiles, type Entry, type PortfolioImage } from './story'
+import { beats, code, contact, entries, portals, worlds, profile, skills, training, tofuSystems, portraitImage, resumeFiles, type Entry, type PortfolioImage } from './story'
 import { usePreparedImage, retryImage, markImageUnavailable } from './imageReadiness'
 import { chapterStops, readingStops, routeLength, useJourney, type ReadingStopId } from './useJourney'
 import { useJourneyAudio } from './useJourneyAudio'
@@ -28,7 +28,6 @@ const iconPaths = {
 }
 
 const worldIcons = ['star', 'crystal', 'box', 'signal'] as const
-const navLabels = ['About', 'Experience', 'Projects', 'Contact']
 type Detail = 'profile' | 'skills' | 'training' | 'contact' | 'settings' | 'entry' | 'system'
 type OpenDetail = (kind: Detail, id?: string) => void
 
@@ -172,7 +171,7 @@ function ContactCard({ goTo, open }: { goTo: (id: ReadingStopId) => void; open: 
       </dl>
       <ContactLinks />
       <ResumeDownloads />
-      <div className="contact-fallback"><button onClick={() => goTo('icare')}>Work</button><button onClick={() => goTo('pick-us')}>Projects</button><button onClick={() => open('contact')}>View contact details</button></div>
+      <div className="contact-fallback"><button onClick={() => goTo('pick-us')}>Projects</button><button onClick={() => goTo('icare')}>Work</button><button onClick={() => open('contact')}>View contact details</button></div>
     </div>
   </aside>
 }
@@ -190,7 +189,7 @@ function StoryScene({ stop, open, goTo, covered }: {
     : !system && stop.id !== 'training' ? beat.copy : ''
   return <section className={`story-scene reading-layout scene-${stop.beatIndex}`} data-stop-id={stop.id} inert={covered} aria-labelledby="reading-title">
     <div className="reading-intro">
-      <p className="eyebrow"><i /> {system ? 'TOFU SKINCARE / INTERNAL WEB APPLICATIONS' : stop.id === 'training' ? '02 / TRAINING' : beat.label}</p>
+      <p className="eyebrow"><i /> {system ? 'TOFU SKINCARE / INTERNAL WEB APPLICATIONS' : stop.id === 'training' ? `${code(stop.world + 1)} / TRAINING` : beat.label}</p>
       <h2 id="reading-title" className="reading-title">{line}{accent && <><br /><span>{accent}</span></>}</h2>
       {intro && <p className="intro-copy">{intro}</p>}
       {(system || stop.id === 'training') && <p className="intro-copy compact-summary">{system?.summary ?? training.copy}</p>}
@@ -313,10 +312,11 @@ export default function App() {
   const replayButton = useRef<HTMLButtonElement>(null)
   const [detail, setDetail] = useState<{ kind: Detail; id?: string } | null>(null)
   const journey = useJourney(track, screen, detail !== null)
-  const { stop, stopIndex, world, portal, phase, cover, nearest, progress, running, direction, playing, autoState, ended, reduced, motion, speed, goTo, next, previous, play, pause, pauseForInteraction, setSpeed, setMotion } = journey
+  const { stop, stopIndex, world, portal, phase, cover, progress, running, direction, playing, autoState, ended, reduced, motion, speed, goTo, next, previous, play, pause, pauseForInteraction, setSpeed, setMotion } = journey
   const { replayState, replaySeconds, replayOpacity, replayAuto, replayNow, stayHere } = journey
   const returning = replayState === 'returning'
-  const sound = useJourneyAudio({ world, portal: reduced ? -1 : portal, returning, blocked: detail !== null })
+  const chapter = worlds[world]
+  const sound = useJourneyAudio({ world: chapter.themeIndex, portal: reduced ? -1 : portal, returning, blocked: detail !== null })
   const soundLabel = sound.pending ? 'Cancel sound activation' : sound.enabled ? 'Turn sound off' : 'Turn sound on'
   const returnPending = !reduced && (replayState === 'counting' || replayState === 'waiting')
   const canPause = playing || (ended && (replayAuto || returnPending))
@@ -338,7 +338,7 @@ export default function App() {
     ...sceneryStyle(journey.sceneryDistance, journey.sceneryTileWidth, journey.sceneryLandmarkDistance, reduced),
     '--jump': reduced ? 0 : jump, '--facing': direction,
   } as CSSProperties
-  const prop = entries[clamp(nearest - 2, 3, 5)].art
+  const prop = entries.find(entry => entry.id === stop.id)?.art ?? 'package'
   const detailEntry = detail?.kind === 'entry' ? entries.find(entry => entry.id === detail.id) : undefined
   const detailSystem = detail?.kind === 'system' ? tofuSystems.find(system => system.id === detail.id) : undefined
   let modalTitle = '', modalContent: ReactNode = null
@@ -377,9 +377,9 @@ export default function App() {
   return (
     <main className="scroll-track" ref={track} style={{ '--route-size': routeLength } as CSSProperties}>
       <h1 className="sr-only">Aslan Promjit — Junior Full-Stack Developer</h1>
-      <div className={`game-screen stage world-${world}${!motion || reduced ? ' motion-off' : ''}${reduced ? ' reduced-motion' : ''}`} ref={screen} style={style}>
+      <div className={`game-screen stage world-${chapter.themeIndex}${!motion || reduced ? ' motion-off' : ''}${reduced ? ' reduced-motion' : ''}`} ref={screen} style={style}>
         <div className="scene-plane">
-          <WorldArt world={world} prop={prop} tileCount={journey.sceneryTileCount} />
+          <WorldArt world={chapter.themeIndex} prop={prop} tileCount={journey.sceneryTileCount} />
           <header className="masthead" inert={returning}>
             <div className="frame-width masthead-inner">
               <button className="brand" onClick={() => goTo('profile')} aria-label="ASLAN.EXE Pixel Runner — back to start">
@@ -387,8 +387,8 @@ export default function App() {
                 <span className="brand-wordmark"><strong>ASLAN<span>.EXE</span></strong><small>PIXEL RUNNER</small></span>
               </button>
               <nav className="site-nav" aria-label="Portfolio worlds">
-                {navLabels.map((label, index) => <button className="world-tab" key={label} onClick={() => goTo(chapterStops[index])} aria-current={world === index ? 'location' : undefined} title={worlds[index].theme} style={{ '--nav-tint': worlds[index].tint } as CSSProperties}>
-                  <span className="nav-icon"><Icon name={worldIcons[index]} /></span><span className="nav-label">{label}</span>
+                {worlds.map((item, index) => <button className="world-tab" key={item.id} onClick={() => goTo(chapterStops[index])} aria-current={world === index ? 'location' : undefined} title={item.theme} style={{ '--nav-tint': item.tint } as CSSProperties}>
+                  <span className="nav-icon"><Icon name={worldIcons[item.themeIndex]} /></span><span className="nav-label">{item.navLabel}</span>
                 </button>)}
               </nav>
               <div className="journey-controls" role="group" aria-label="Journey controls">
@@ -401,10 +401,10 @@ export default function App() {
             </div>
             {sound.error && <p className="sound-feedback" role="status">{sound.error}</p>}
           </header>
-          <Dino running={!reduced && running} unicorn={world === 1} world={world} greeting={stop.id === 'profile'} motion={motion && !reduced} interactive={portal < 0 && !returning && detail === null} onJump={sound.jump} />
+          <Dino running={!reduced && running} unicorn={chapter.id === 'experience'} world={chapter.themeIndex} greeting={stop.id === 'profile'} motion={motion && !reduced} interactive={portal < 0 && !returning && detail === null} onJump={sound.jump} />
           <div className="game-shell frame-width" inert={returning}>
             <div className="stage-hud">
-              <span className="world-tag"><Icon name={portal >= 0 ? 'star' : worldIcons[world]} /> {portal >= 0 && !reduced ? portals[portal].name : <>WORLD {code(world + 1)} <b>/</b> {worlds[world].theme}</>}</span>
+              <span className="world-tag"><Icon name={portal >= 0 ? 'star' : worldIcons[chapter.themeIndex]} /> {portal >= 0 && !reduced ? portals[portal].name : <>WORLD {code(world + 1)} <b>/</b> {chapter.theme}</>}</span>
               <div className="stage-progress">
                 <span className="reading-count" aria-label={`Stop ${stopIndex + 1} of ${readingStops.length}`}>{code(stopIndex + 1)}/{readingStops.length}</span>
                 <div className="progress-meter" role="progressbar" aria-label="Story progress" aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${progress * 100}%` }} /></div>

@@ -1,11 +1,12 @@
 import { imageVariants, type ImageVariant } from './imageVariants'
 export type { ImageVariant } from './imageVariants'
 
+// Chapter order is independent of the theme IDs used by art, sound and mascot lines.
 export const worlds = [
-  { id: 'about', title: 'About Me', theme: 'Space Meadow', tint: '#9bcab5' },
-  { id: 'experience', title: 'Work Experience', theme: 'Rainbow Hollow', tint: '#c6b6e8' },
-  { id: 'projects', title: 'Personal Projects', theme: 'Creative Sandbox', tint: '#f2c69a' },
-  { id: 'contact', title: 'Contact', theme: 'Final Signal', tint: '#a9cfc9' },
+  { id: 'about', navLabel: 'About', title: 'About Me', theme: 'Space Meadow', themeIndex: 0, tint: '#9bcab5' },
+  { id: 'projects', navLabel: 'Projects', title: 'Personal Projects', theme: 'Creative Sandbox', themeIndex: 2, tint: '#f2c69a' },
+  { id: 'experience', navLabel: 'Experience', title: 'Work Experience', theme: 'Rainbow Hollow', themeIndex: 1, tint: '#c6b6e8' },
+  { id: 'contact', navLabel: 'Contact', title: 'Contact', theme: 'Final Signal', themeIndex: 3, tint: '#a9cfc9' },
 ] as const
 
 export const profile = {
@@ -49,16 +50,16 @@ export const contact = {
 export const beats = [
   { id: 'profile', at: 0, world: 0, label: 'THE ADVENTURE BEGINS', title: 'HI, I’M|ASLAN.', copy: profile.intro },
   { id: 'skills', at: .88, world: 0, label: '01 / THE PLAYER', title: 'ABOUT|ME.', copy: 'Technologies I use and continue to learn through hands-on projects.' },
-  { id: 'icare', at: 2.14, world: 1, label: '02 / RAINBOW HOLLOW', title: 'WORK|EXPERIENCE.', copy: 'Customer service, front-desk operations and basic Apple device support.' },
-  { id: 'tofu', at: 3.1, world: 1, label: '02 / FIELD NOTE 02', title: 'TOFU|SKINCARE.', copy: 'Customer service and development of tools for everyday operations.' },
-  { id: 'tofu-systems', at: 4.06, world: 1, label: '02 / FIELD NOTE 03', title: 'TOOLS FOR|THE TEAM.', copy: 'Five Google Apps Script applications supported everyday operations at Tofu Skincare.' },
-  { id: 'pick-us', at: 5.13, world: 2, label: '03 / CREATIVE SANDBOX', title: 'PERSONAL|PROJECTS.', copy: 'Thai–English shopping assistance currently being prototyped and tested.' },
-  { id: 'deck-forge', at: 6.09, world: 2, label: '03 / WORKBENCH 02', title: 'DECK|FORGE.', copy: 'A store and table-booking prototype currently being tested.' },
-  { id: 'maipaws', at: 7.05, world: 2, label: '03 / WORKBENCH 03', title: 'MEET|MAIPAWS.', copy: 'A functional simulated pet e-commerce demo developed as a team project.' },
+  { id: 'pick-us', at: 2.14, world: 1, label: '02 / CREATIVE SANDBOX', title: 'PERSONAL|PROJECTS.', copy: 'Thai–English shopping assistance currently being prototyped and tested.' },
+  { id: 'deck-forge', at: 3.1, world: 1, label: '02 / WORKBENCH 02', title: 'DECK|FORGE.', copy: 'A store and table-booking prototype currently being tested.' },
+  { id: 'maipaws', at: 4.06, world: 1, label: '02 / WORKBENCH 03', title: 'MEET|MAIPAWS.', copy: 'A functional simulated pet e-commerce demo developed as a team project.' },
+  { id: 'icare', at: 5.13, world: 2, label: '03 / RAINBOW HOLLOW', title: 'WORK|EXPERIENCE.', copy: 'Customer service, front-desk operations and basic Apple device support.' },
+  { id: 'tofu', at: 6.09, world: 2, label: '03 / FIELD NOTE 02', title: 'TOFU|SKINCARE.', copy: 'Customer service and development of tools for everyday operations.' },
+  { id: 'tofu-systems', at: 7.05, world: 2, label: '03 / FIELD NOTE 03', title: 'TOOLS FOR|THE TEAM.', copy: 'Five Google Apps Script applications supported everyday operations at Tofu Skincare.' },
   { id: 'contact', at: 8.15, world: 3, label: '04 / SIGNAL ESTABLISHED', title: 'LET’S|CONNECT.', copy: contact.body },
 ] as const
 
-export const worldStops = [0, 2, 5, 8] as const
+export const worldStops = worlds.map((_, world) => beats.findIndex(beat => beat.world === world))
 export const routeEnd = beats[beats.length - 1].at
 export const portals = [
   { start: 1.38, end: 2.12, name: 'SPACE WARP' },
@@ -74,8 +75,7 @@ export function readRoute(position: number) {
   const portal = portals.findIndex(({ start, end }) => position > start && position < end)
   const phase = portal < 0 ? 0 : clamp((position - portals[portal].start) / (portals[portal].end - portals[portal].start))
   const cover = portal < 0 ? 0 : clamp(Math.min(phase / .43, (1 - phase) / .37))
-  const nearest = beats.reduce((best, beat, index) => Math.abs(beat.at - position) < Math.abs(beats[best].at - position) ? index : best, 0)
-  return { world, portal, phase, cover, nearest }
+  return { world, portal, phase, cover }
 }
 
 export type PortfolioImage = {

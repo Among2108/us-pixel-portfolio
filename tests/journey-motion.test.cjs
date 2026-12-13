@@ -398,7 +398,31 @@ test('Reduced motion prevents automatic playback', t => {
 });
 
 // Each pair straddles a portal, including the extra reading stops at Tofu.
-const portalScenes = [['skills', 'icare'], ['training', 'pick-us'], ['maipaws', 'contact']];
+const portalScenes = [['skills', 'pick-us'], ['maipaws', 'icare'], ['training', 'contact']];
+
+const chapters = [
+  ['profile', 'skills'],
+  ['pick-us', 'deck-forge', 'maipaws'],
+  ['icare', 'tofu', 'tofu-systems', 'gift', 'delivery', 'lostfound', 'lostcash', 'tour', 'training'],
+  ['contact'],
+];
+
+test('Chapter shortcuts and stop positions match the Projects-first itinerary', t => {
+  const s = session();
+  t.after(() => s.dispose());
+  const { chapterStops, readingStops, readJourney } = s.route;
+  assert.deepEqual(Array.from(chapterStops), chapters.map(ids => ids[0]));
+  assert.deepEqual(Array.from(readingStops, stop => stop.id), chapters.flat());
+  for (const [world, ids] of chapters.entries()) {
+    for (const id of ids) {
+      const stop = readingStops.find(item => item.id === id);
+      const journey = readJourney(stop.at);
+      assert.equal(journey.stop.id, id);
+      assert.equal(journey.world, world);
+      assert.equal(journey.portal, -1);
+    }
+  }
+});
 
 function stopY(s, id) {
   return s.route.readingStops.find(stop => stop.id === id).at / s.route.routeLength * s.range;
@@ -440,7 +464,7 @@ test('Holding a touch keeps control of the warp, then releasing completes in the
   s.dispatch('touchstart', { target, touches: [finger] });
   // A browser can take over native panning before the user lifts the finger.
   s.dispatch('pointercancel', { target, pointerId: 1, pointerType: 'touch' });
-  s.setY((stopY(s, 'skills') + stopY(s, 'icare')) / 2 + 65);
+  s.setY((stopY(s, 'skills') + stopY(s, 'pick-us')) / 2 + 65);
   s.tick(150);
   assert.equal(s.api.portal, 0, 'No scrolling is forced while the finger is down');
   s.dispatch('touchmove', { target, touches: [finger] });
@@ -457,7 +481,7 @@ test('Holding a touch keeps control of the warp, then releasing completes in the
 test('Chapter navigation wins over a pending portal completion', t => {
   const s = session();
   t.after(() => s.dispose());
-  s.setY((stopY(s, 'skills') + stopY(s, 'icare')) / 2 + 40);
+  s.setY((stopY(s, 'skills') + stopY(s, 'pick-us')) / 2 + 40);
   s.tick();
   assert.equal(s.api.portal, 0);
   s.api.goTo('contact');
@@ -571,7 +595,7 @@ for (const hz of [60, 120]) {
     }
     assert.equal(s.api.autoState, 'ended');
     assert.equal(s.api.stop.id, 'contact');
-    assert.equal(stops.size, 15);
+    assert.deepEqual([...stops], chapters.flat());
     assert.equal(worlds.size, 4);
     assert.equal(portals.size, 3);
     assert.ok(s.y >= s.range - 1 && s.y <= s.range);

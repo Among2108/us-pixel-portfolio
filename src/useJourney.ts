@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import { beats, clamp, readRoute, routeEnd } from './story'
+import { beats, clamp, readRoute, routeEnd, worldStops } from './story'
 import { minimumSceneryTileWidth } from './scenery'
 
 type Speed = 'Slow' | 'Normal' | 'Fast'
@@ -7,7 +7,8 @@ type Speed = 'Slow' | 'Normal' | 'Fast'
 const additionalStopSpacing = .96
 const additionalStops = ['gift', 'delivery', 'lostfound', 'lostcash', 'tour', 'training'] as const
 const expandedLength = additionalStopSpacing * additionalStops.length
-const expansionStart = beats[4].at
+const expansionBeat = beats.findIndex(beat => beat.id === 'tofu-systems')
+const expansionStart = beats[expansionBeat].at
 const expansionEnd = expansionStart + expandedLength
 
 function anchor<Id extends string>(id: Id, beatIndex: number, offset = 0) {
@@ -15,24 +16,17 @@ function anchor<Id extends string>(id: Id, beatIndex: number, offset = 0) {
   return { id, beatIndex, world: beat.world, at: beat.at + offset, sceneAt: beat.at }
 }
 
-// The additional reading stops hold the scene phase at beat 4. The original
-// scene/portal coordinates and the distances travelled through portals remain unchanged.
-export const readingStops = [
-  anchor('profile', 0),
-  anchor('skills', 1),
-  anchor('icare', 2),
-  anchor('tofu', 3),
-  anchor('tofu-systems', 4),
-  ...additionalStops.map((id, index) => anchor(id, 4, (index + 1) * additionalStopSpacing)),
-  anchor('pick-us', 5, expandedLength),
-  anchor('deck-forge', 6, expandedLength),
-  anchor('maipaws', 7, expandedLength),
-  anchor('contact', 8, expandedLength),
-] as const
+// Keep the extra stops with Tofu, shifting only the travel distance of later
+// beats. Scene and portal coordinates stay independent of the reading order.
+export const readingStops = beats.flatMap((beat, beatIndex) => {
+  const first = anchor(beat.id, beatIndex, beatIndex > expansionBeat ? expandedLength : 0)
+  if (beatIndex !== expansionBeat) return [first]
+  return [first, ...additionalStops.map((id, index) => anchor(id, beatIndex, (index + 1) * additionalStopSpacing))]
+})
 
 export type ReadingStop = (typeof readingStops)[number]
 export type ReadingStopId = ReadingStop['id']
-export const chapterStops = ['profile', 'icare', 'pick-us', 'contact'] as const
+export const chapterStops = worldStops.map(index => beats[index].id)
 export const routeLength = routeEnd + expandedLength
 
 // Portal n connects worlds n and n + 1, including any extra stops in world n.
