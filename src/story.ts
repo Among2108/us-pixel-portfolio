@@ -41,7 +41,7 @@ export const contact = {
   links: [
     { label: 'GitHub', href: 'https://github.com/Among2108' },
     { label: 'LINE', href: 'https://line.me/ti/p/~lokikilo' },
-    { label: 'Instagram', href: 'https://www.instagram.com/among_uszq/' },
+    { label: 'Instagram', href: 'https://www.instagram.com/amonguszq?dmpr=YTFseXk0dThlbG1u&utm_source=qr' },
     { label: 'Facebook', href: 'https://www.facebook.com/share/18kyZLcN1h/?mibextid=wwXIfr' },
   ],
 } as const
