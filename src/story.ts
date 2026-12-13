@@ -4,8 +4,8 @@ export type { ImageVariant } from './imageVariants'
 // Chapter order is independent of the theme IDs used by art, sound and mascot lines.
 export const worlds = [
   { id: 'about', navLabel: 'About', title: 'About Me', theme: 'Space Meadow', themeIndex: 0, tint: '#9bcab5' },
-  { id: 'projects', navLabel: 'Projects', title: 'Personal Projects', theme: 'Creative Sandbox', themeIndex: 2, tint: '#f2c69a' },
-  { id: 'experience', navLabel: 'Experience', title: 'Work Experience', theme: 'Rainbow Hollow', themeIndex: 1, tint: '#c6b6e8' },
+  { id: 'projects', navLabel: 'Projects', title: 'Projects', theme: 'Rainbow Hollow', themeIndex: 1, tint: '#c6b6e8' },
+  { id: 'experience', navLabel: 'Experience', title: 'Work Experience', theme: 'Creative Sandbox', themeIndex: 2, tint: '#f2c69a' },
   { id: 'contact', navLabel: 'Contact', title: 'Contact', theme: 'Final Signal', themeIndex: 3, tint: '#a9cfc9' },
 ] as const
 
@@ -13,7 +13,7 @@ export const profile = {
   name: 'Aslan Promjit',
   title: 'Junior Full-Stack Developer',
   subtitle: 'Customer Service & Technical Support Background',
-  intro: "I'm Aslan, a Junior Full-Stack Developer with a background in customer service and basic technical support. I enjoy building practical web applications and clear, user-friendly experiences.",
+  intro: "I'm Aslan, a Junior Full-Stack Developer. I built five web apps to solve problems I saw while working in customer service.",
   detail: [
     'My experience at iCare involved front-desk service, administrative tasks, and basic troubleshooting for Apple devices. At Tofu Skincare, I combined customer service with developing Google Apps Script tools for daily operations.',
     'I work with JavaScript, React, Node.js, and databases, and continue to build my skills through hands-on projects. I also use AI-assisted tools to explore ideas, understand code, support debugging, and develop interface prototypes.',
@@ -46,25 +46,31 @@ export const contact = {
   ],
 } as const
 
-// Stable scene coordinates are independent of the expanded reading stops.
+// Every card has its own scroll position. App and training cards supply their own detailed copy.
 export const beats = [
   { id: 'profile', at: 0, world: 0, label: 'THE ADVENTURE BEGINS', title: 'HI, I’M|ASLAN.', copy: profile.intro },
   { id: 'skills', at: .88, world: 0, label: '01 / THE PLAYER', title: 'ABOUT|ME.', copy: 'Technologies I use and continue to learn through hands-on projects.' },
-  { id: 'pick-us', at: 2.14, world: 1, label: '02 / CREATIVE SANDBOX', title: 'PERSONAL|PROJECTS.', copy: 'Thai–English shopping assistance currently being prototyped and tested.' },
-  { id: 'deck-forge', at: 3.1, world: 1, label: '02 / WORKBENCH 02', title: 'DECK|FORGE.', copy: 'A store and table-booking prototype currently being tested.' },
-  { id: 'maipaws', at: 4.06, world: 1, label: '02 / WORKBENCH 03', title: 'MEET|MAIPAWS.', copy: 'A functional simulated pet e-commerce demo developed as a team project.' },
-  { id: 'icare', at: 5.13, world: 2, label: '03 / RAINBOW HOLLOW', title: 'WORK|EXPERIENCE.', copy: 'Customer service, front-desk operations and basic Apple device support.' },
-  { id: 'tofu', at: 6.09, world: 2, label: '03 / FIELD NOTE 02', title: 'TOFU|SKINCARE.', copy: 'Customer service and development of tools for everyday operations.' },
-  { id: 'tofu-systems', at: 7.05, world: 2, label: '03 / FIELD NOTE 03', title: 'TOOLS FOR|THE TEAM.', copy: 'Five Google Apps Script applications supported everyday operations at Tofu Skincare.' },
-  { id: 'contact', at: 8.15, world: 3, label: '04 / SIGNAL ESTABLISHED', title: 'LET’S|CONNECT.', copy: contact.body },
+  { id: 'tofu-systems', at: 2.14, world: 1, label: '02 / RAINBOW HOLLOW', title: '5 APPS|I BUILT.', copy: 'I built five web apps for the team at Tofu Skincare using Google Apps Script and Google Sheets.' },
+  { id: 'gift', at: 3.10, world: 1, label: '02 / TOFU SKINCARE', title: 'GIFT &|STOCK POS.', copy: '' },
+  { id: 'delivery', at: 4.06, world: 1, label: '02 / TOFU SKINCARE', title: 'DELIVERY|MANAGEMENT.', copy: '' },
+  { id: 'lostfound', at: 5.02, world: 1, label: '02 / TOFU SKINCARE', title: 'LOST &|FOUND.', copy: '' },
+  { id: 'lostcash', at: 5.98, world: 1, label: '02 / TOFU SKINCARE', title: 'LOST|CASH LOG.', copy: '' },
+  { id: 'tour', at: 6.94, world: 1, label: '02 / TOFU SKINCARE', title: 'TOUR|OPERATIONS.', copy: '' },
+  { id: 'pick-us', at: 7.90, world: 1, label: '02 / PERSONAL PROJECTS', title: 'PICK US.', copy: 'Thai–English shopping assistance currently being prototyped and tested.' },
+  { id: 'deck-forge', at: 8.86, world: 1, label: '02 / PERSONAL PROJECTS', title: 'DECK|FORGE.', copy: 'A store and table-booking prototype currently being tested.' },
+  { id: 'maipaws', at: 9.82, world: 1, label: '02 / PERSONAL PROJECTS', title: 'MEET|MAIPAWS.', copy: 'A functional simulated pet e-commerce demo developed as a team project.' },
+  { id: 'icare', at: 10.89, world: 2, label: '03 / CREATIVE SANDBOX', title: 'WORK|EXPERIENCE.', copy: 'Customer service, front-desk operations and basic Apple device support.' },
+  { id: 'tofu', at: 11.85, world: 2, label: '03 / FIELD NOTE 02', title: 'TOFU|SKINCARE.', copy: 'I helped customers and built tools to solve problems I saw at the counter.' },
+  { id: 'training', at: 12.81, world: 2, label: '03 / TRAINING', title: 'TRAINING.', copy: '' },
+  { id: 'contact', at: 13.91, world: 3, label: '04 / SIGNAL ESTABLISHED', title: 'LET’S|CONNECT.', copy: contact.body },
 ] as const
 
 export const worldStops = worlds.map((_, world) => beats.findIndex(beat => beat.world === world))
 export const routeEnd = beats[beats.length - 1].at
 export const portals = [
   { start: 1.38, end: 2.12, name: 'SPACE WARP' },
-  { start: 4.56, end: 5.11, name: 'SANDBOX GATE' },
-  { start: 7.55, end: 8.13, name: 'SIGNAL UPLINK' },
+  { start: 10.32, end: 10.87, name: 'SANDBOX GATE' },
+  { start: 13.31, end: 13.89, name: 'SIGNAL UPLINK' },
 ] as const
 
 export const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n))
@@ -139,6 +145,7 @@ export type TofuSystem = {
   parentId: 'tofu'
   name: string
   summary: string
+  problem: string
   detail: readonly string[]
   badge: string
   images: readonly PortfolioImage[]
@@ -150,15 +157,15 @@ export const tofuSkincare = {
   id: 'tofu',
   name: 'Tofu Skincare',
   category: 'Customer Service',
-  copy: "Assisted Thai and international customers, answered questions, handled concerns, and coordinated with colleagues. I also developed internal web applications to support the team's everyday work.",
+  copy: "I helped Thai and international customers and worked with colleagues to resolve issues. I also built five apps for our store team.",
   detail: [],
   tags: ['Customer service', 'Operational coordination', 'Internal web applications'],
   art: 'tofu',
   images: [image('tofu-workplace-01', 'Shoppers and carts fill the entrance to Tofu Skincare Megamart.', 'Customers stand beside shopping carts near the entrance, with more shoppers visible in the cosmetics aisles. Faces are obscured.', 'photo')],
   internalApplications: {
     id: 'tofu-systems',
-    name: 'Internal Web Applications',
-    copy: 'Five Google Apps Script applications supported everyday operations at Tofu Skincare.',
+    name: '5 web apps I built for Tofu Skincare',
+    copy: 'I designed these tools around problems I saw at the counter. Our team used them daily to track stock, deliveries and lost items.',
     detail: ['I developed internal tools for stock and gift records, delivery coordination, lost-property records, found-cash records, and tour operations, using Google Apps Script and Google Sheets.'],
     badge: internalStatus,
     art: 'systems',
@@ -167,8 +174,9 @@ export const tofuSkincare = {
         id: 'gift',
         parentId: 'tofu',
         name: 'Gift & Stock POS',
-        summary: 'Records incoming stock and gift redemptions, shows remaining quantities and redemption history, and blocks receipt numbers that have already been used to claim a gift.',
-        detail: ['Owner-reported outcome: Staff could check remaining stock and redemption history more easily, and duplicate gift claims became less frequent.'],
+        problem: 'Staff needed to check whether a receipt had already been used to claim a gift.',
+        summary: 'I built an iPad form that checks receipt numbers, blocks repeat gift claims and updates stock when staff issue a gift.',
+        detail: ['Staff saw fewer repeat claims and could check remaining stock and redemption history more easily.'],
         badge: internalStatus,
         images: [
           image('tofu-gift-01', 'Gift-redemption eligibility and receipt-check form, with sensitive information hidden.', 'Gift & Stock POS gift-redemption eligibility and receipt-check form'),
@@ -179,8 +187,9 @@ export const tofuSkincare = {
         id: 'delivery',
         parentId: 'tofu',
         name: 'Delivery Management',
-        summary: 'Connects order intake, packing, and delivery updates, with photos and tracking information that help staff follow each delivery.',
-        detail: [],
+        problem: 'When a customer called about an order, staff needed to know how far it had progressed.',
+        summary: 'I connected order intake, packing and delivery updates so staff could track each order and check photos in one place.',
+        detail: ['Staff can look up the latest delivery status and review the delivery photo.'],
         badge: internalStatus,
         images: [
           image('tofu-delivery-01', 'Shipment tracking shows delivery status and the evidence area, with sensitive information hidden.', 'Delivery Management shipment tracking and delivery evidence view'),
@@ -191,8 +200,9 @@ export const tofuSkincare = {
         id: 'lostfound',
         parentId: 'tofu',
         name: 'Lost & Found',
-        summary: 'Keeps records of found items and returns, including item details, photos, recipient information, and signatures, helping staff locate belongings and retain handover evidence.',
-        detail: [],
+        problem: 'Staff needed to match customer descriptions to found items and verify each return.',
+        summary: 'I built a searchable photo log for lost items and a return form that records the recipient’s name, signature and collection date.',
+        detail: ['Staff can search for an item, compare its photo and check who collected it.'],
         badge: internalStatus,
         images: [
           image('tofu-lostfound-01', 'The dashboard and search filters help staff find lost-property records; record values are hidden.', 'Lost & Found dashboard, search filters and record list'),
@@ -203,8 +213,9 @@ export const tofuSkincare = {
         id: 'lostcash',
         parentId: 'tofu',
         name: 'Lost Cash Log',
-        summary: 'Records found cash by denomination, calculates totals, and keeps supporting photos and handover information for later checks.',
-        detail: [],
+        problem: 'Staff needed to record the exact notes and coins they found as well as the total amount.',
+        summary: 'I built a form that adds up notes and coins by denomination and stores photos and handover records.',
+        detail: ['Staff can compare the breakdown with the photo and check the handover record.'],
         badge: internalStatus,
         images: [
           image('tofu-lostcash-01', 'The cash-entry form includes a denomination-calculator control and total field, with record information hidden.', 'Lost Cash Log cash-entry form and denomination-calculator control'),
@@ -215,8 +226,9 @@ export const tofuSkincare = {
         id: 'tour',
         parentId: 'tofu',
         name: 'Tour Management & Operations Hub',
-        summary: 'Coordinates guide registration, tour arrivals, arrival verification, sales records, and guide or tour-company payout records, with supporting documents.',
-        detail: [],
+        problem: 'The store needed to verify group sizes and record payments to guides and tour companies.',
+        summary: 'I built a guide check-in form, an arrival queue and a sales dashboard with separate payout records for guides and tour companies.',
+        detail: ['Staff can confirm arrivals, review sales and prepare a voucher for each recipient.'],
         badge: internalStatus,
         images: [
           image('tofu-tour-01', 'Guide registration and check-in form for preparing incoming tour groups, with sensitive information hidden.', 'Tour Management & Operations Hub guide registration and tour check-in form'),
@@ -229,7 +241,7 @@ export const tofuSkincare = {
 
 export const tofuSystems = tofuSkincare.internalApplications.systems
 
-// These six original artwork associations and their relative order are preserved.
+// Entry identity stays independent of presentation order on the trail.
 export const entries: readonly Entry[] = [
   {
     id: 'icare',

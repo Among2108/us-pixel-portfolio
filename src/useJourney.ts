@@ -4,57 +4,35 @@ import { minimumSceneryTileWidth } from './scenery'
 
 type Speed = 'Slow' | 'Normal' | 'Fast'
 
-const additionalStopSpacing = .96
-const additionalStops = ['gift', 'delivery', 'lostfound', 'lostcash', 'tour', 'training'] as const
-const expandedLength = additionalStopSpacing * additionalStops.length
-const expansionBeat = beats.findIndex(beat => beat.id === 'tofu-systems')
-const expansionStart = beats[expansionBeat].at
-const expansionEnd = expansionStart + expandedLength
-
-function anchor<Id extends string>(id: Id, beatIndex: number, offset = 0) {
-  const beat = beats[beatIndex]
-  return { id, beatIndex, world: beat.world, at: beat.at + offset, sceneAt: beat.at }
-}
-
-// Keep the extra stops with Tofu, shifting only the travel distance of later
-// beats. Scene and portal coordinates stay independent of the reading order.
-export const readingStops = beats.flatMap((beat, beatIndex) => {
-  const first = anchor(beat.id, beatIndex, beatIndex > expansionBeat ? expandedLength : 0)
-  if (beatIndex !== expansionBeat) return [first]
-  return [first, ...additionalStops.map((id, index) => anchor(id, beatIndex, (index + 1) * additionalStopSpacing))]
-})
+// Manual scrolling, keyboard travel and Auto Run all follow the same track.
+export const readingStops = beats.map(({ id, world, at }, beatIndex) => ({ id, world, at, beatIndex }))
 
 export type ReadingStop = (typeof readingStops)[number]
 export type ReadingStopId = ReadingStop['id']
 export const chapterStops = worldStops.map(index => beats[index].id)
-export const routeLength = routeEnd + expandedLength
+export const routeLength = routeEnd
 
-// Portal n connects worlds n and n + 1, including any extra stops in world n.
+// Landing on either side of a portal must preserve the adjacent reading stop.
 function portalLanding(portal: number, direction: 1 | -1) {
-  const nextChapter = readingStops.findIndex(stop => stop.id === chapterStops[portal + 1])
+  const nextChapter = worldStops[portal + 1]
   return readingStops[direction === 1 ? nextChapter : nextChapter - 1]
 }
 
 export function readJourney(travelPosition: number) {
   const position = clamp(travelPosition, 0, routeLength)
-  const scenePosition = position <= expansionStart
-    ? position
-    : position <= expansionEnd
-      ? expansionStart
-      : position - expandedLength
-  const route = readRoute(scenePosition)
-  let stopIndex = readingStops.findIndex(stop => stop.world === route.world)
+  const route = readRoute(position)
+  let stopIndex = worldStops[route.world]
   for (let index = stopIndex + 1; index < readingStops.length; index++) {
     const stop = readingStops[index]
     if (stop.world !== route.world) break
     if (Math.abs(stop.at - position) < Math.abs(readingStops[stopIndex].at - position)) stopIndex = index
   }
-  const chapter = readingStops.find(stop => stop.id === chapterStops[route.world])!
+  const chapter = readingStops[worldStops[route.world]]
   return {
     ...route,
     stop: readingStops[stopIndex],
     stopIndex,
-    scenePosition,
+    scenePosition: position,
     travelPosition: position,
     worldTravel: Math.max(0, position - chapter.at),
     progress: position / routeLength,
@@ -107,8 +85,7 @@ type SceneryMetric = {
   worldOrigin: number
 }
 
-const sceneChapterStart = (world: number) =>
-  readingStops.find(stop => stop.id === chapterStops[world])!.at
+const sceneChapterStart = (world: number) => readingStops[worldStops[world]].at
 
 type ActiveTour =
   | { phase: 'settling'; startedAt: number; stableSince: number; lastY: number }

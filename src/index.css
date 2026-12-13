@@ -34,7 +34,22 @@
   :focus-visible { outline: 2px dashed #416e59; outline-offset: 4px; }
 }
 
-.scroll-track { min-height: calc(100dvh + var(--route-size) * clamp(330px, 41vw, 620px)); overflow-anchor: none; }
+/* Use a stable length per stop even when Safari's address bar retracts. */
+.scroll-track {
+  --step: clamp(440px, max(70svh, 42vw), 780px);
+  position: relative; min-height: calc(100dvh + var(--route-size) * var(--step)); overflow-anchor: none;
+}
+.reading-anchors { display: none; }
+@media (pointer: coarse) and (hover: none) {
+  /* Give native touch inertia a stopping point for each card. Auto Run
+     controls its own subpixel position so never snap while it's playing. */
+  html:has(.scroll-track[data-snap]) { scroll-snap-type: y proximity; }
+  .reading-anchors { display: block; position: absolute; inset: 0; pointer-events: none; }
+  .reading-anchors i {
+    position: absolute; top: calc(var(--at) * var(--step)); width: 1px; height: 1px;
+    scroll-snap-align: start; scroll-snap-stop: always;
+  }
+}
 .startup { min-height: 100dvh; display: grid; place-items: center; background: var(--cream); }
 .startup-art { position: relative; width: min(300px, 76vw); color: var(--green); }
 .startup-art h1 { text-align: center; font: 700 clamp(20px, 5vw, 30px)/1.4 var(--pixel); }
@@ -494,7 +509,7 @@
 .masthead .site-nav { justify-self: center; }
 .journey-controls {
   --control-size: 40px;
-  justify-self: end; display: grid; grid-template-columns: var(--control-size) var(--control-size) 80px var(--control-size) var(--control-size); gap: 4px;
+  justify-self: end; display: grid; grid-template-columns: 80px var(--control-size) var(--control-size); gap: 4px;
 }
 .journey-control {
   height: var(--control-size); width: 100%; display: inline-flex; gap: 6px; align-items: center; justify-content: center;
@@ -710,7 +725,7 @@
   .game-screen.stage { --character-size: clamp(58px, 17vw, 92px); --jump-clearance: clamp(32px, 8svh, 76px); }
   .game-screen .masthead-inner { grid-template: 'brand controls' auto 'chapters chapters' auto / minmax(0, 1fr) auto; gap: 2px 6px; padding-block: 5px 2px; }
   .masthead .brand { grid-area: brand; gap: 6px; }
-  .masthead .journey-controls { grid-area: controls; --control-size: 37px; grid-template-columns: var(--control-size) var(--control-size) 66px var(--control-size) var(--control-size); gap: 3px; }
+  .masthead .journey-controls { grid-area: controls; --control-size: 37px; grid-template-columns: 66px var(--control-size) var(--control-size); gap: 3px; }
   .masthead .site-nav { grid-area: chapters; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; width: 100%; padding-block: 3px 4px; }
   .masthead .site-nav .world-tab { min-height: 36px; padding: 3px 5px; gap: 5px; font-size: 12px; }
   .masthead .nav-icon { width: 21px; height: 21px; }
@@ -743,7 +758,7 @@
   .skill-preview strong { font-size: 11px; }
   .skill-preview .skill-tags li { font-size: 10px; padding: 2px 4px; }
 }
-@media (max-width: 760px) and (max-height: 680px) {
+@container reading (max-width: 740px) and (max-height: 520px) {
   .reading-layout { gap: 5px; padding-block: 0 4px; }
   .reading-title { font-size: clamp(15px, 5.2cqw, 27px); margin-block: 3px; }
   .reading-intro .intro-copy { font-size: 12px; line-height: 1.28; }
@@ -832,9 +847,99 @@
   .game-screen:has(.endpoint-return) .contact-card .card-body { padding-block: 5px; }
 }
 @media (max-width: 380px) {
-  .masthead .journey-controls { --control-size: 34px; grid-template-columns: repeat(5, var(--control-size)); }
+  .masthead .journey-controls { --control-size: 34px; grid-template-columns: repeat(3, var(--control-size)); }
   .masthead .auto-play > span { display: none; }
   .masthead .brand-mark, .masthead .brand-wordmark small { display: none; }
   .journey-control { font-size: 11px; gap: 3px; }
   .game-screen .stage-hud { gap: 3px; }
+}
+
+/* Let the scenery and the physical markers carry the movement. The content
+   stays inside the frame, including when the user stops between two signs. */
+.trail-signs {
+  position: absolute; left: 0; right: 0; bottom: var(--ground-height);
+  pointer-events: none; z-index: 4;
+}
+.trail-post {
+  position: absolute; bottom: 0; left: 65%;
+  transform: translateX(calc(-50% + var(--offset) * 100vw));
+  display: grid; justify-items: center;
+}
+.trail-post::after {
+  content: ''; width: 12px; height: clamp(15px, 3svh, 32px);
+  border-inline: 2px solid var(--green);
+  background: linear-gradient(90deg, #f5d09e 0 40%, #b28762 40%);
+}
+.trail-board {
+  background: var(--cream); color: var(--green);
+  display: flex; align-items: center; gap: 9px; padding: 6px 12px;
+  border: 2px solid; box-shadow: 3px 3px 0 var(--green), inset 0 -3px var(--card-top);
+  font: 800 clamp(12px, 1.1vw, 16px)/1.25 var(--sans); white-space: nowrap;
+}
+.trail-board b { font: 500 12px/1 var(--mono); padding: 5px; background: var(--card-top); }
+.desktop-guide, .touch-guide { align-items: center; gap: 7px; }
+.desktop-guide { display: inline-flex; }
+.touch-guide { display: none; }
+.trail-board svg { width: 20px; height: 20px; }
+@media (pointer: coarse) {
+  .touch-guide { display: inline-flex; }
+  .desktop-guide { display: none; }
+}
+@keyframes trail-nudge { 50% { transform: translateY(-3px); } }
+.game-screen:not(.motion-off) .trail-board svg { animation: trail-nudge 1.3s steps(3,end) infinite; }
+.game-screen .story-scene { transform: translateX(calc(var(--card-drift) * min(1.25vw, 17px))); }
+.entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.entry-actions button + button { background: var(--card-top); border-color: var(--green); }
+.workplace-project .skill-tags { margin-top: 0; }
+.app-trail { display: grid; gap: 0; }
+.app-trail li {
+  display: flex; align-items: center; gap: 10px;
+  border-top: 1px solid var(--card-line); padding: 6px 0;
+  font: 750 14px/1.22 var(--sans);
+}
+.app-trail li > span {
+  color: var(--title-accent); background: var(--card-top);
+  padding: 4px 6px; font: 500 11px/1 var(--mono);
+}
+@media (max-width: 760px) {
+  .trail-post { left: 73%; }
+  .trail-board { padding: 4px 7px; gap: 6px; }
+  .trail-board b { font-size: 10px; padding: 3px; }
+  .trail-post::after { height: 14px; }
+  .game-screen .story-scene { transform: translateX(calc(var(--card-drift) * 3px)); }
+  .reading-layout:has(.system-card) .intro-copy { display: none; }
+  .app-trail li { font-size: 13px; }
+  .entry-actions .detail-button { padding-inline: 7px; }
+}
+@container reading (max-height: 470px) {
+  .app-trail li { font-size: 12px; padding: 3px 0; gap: 6px; }
+  .app-trail li > span { font-size: 10px; padding: 2px 4px; }
+  .reading-panel .workplace-project .entry-copy { display: none; }
+}
+@container reading (max-height: 310px) {
+  .reading-panel .workplace-project .skill-tags { display: none; }
+  .reading-panel .entry-actions .detail-button { min-height: 28px; padding: 3px 5px; font-size: 11px; }
+}
+@container reading (max-height: 230px) {
+  .reading-panel .app-trail, .reading-panel .system-card .status-badge { display: none; }
+}
+
+@container reading (max-width: 740px) and (min-height: 310px) and (max-height: 395px) {
+  .reading-panel .system-card .entry-copy { display: block; }
+  .reading-panel .system-card .screenshot figcaption span { display: none; }
+  .reading-panel .system-card .screenshot-frame { max-height: 60px; }
+}
+@media (max-height: 355px) and (min-width: 480px) {
+  .game-screen .game-shell { grid-template-rows: minmax(0,1fr); }
+  .game-screen .stage-hud:not(:has(.endpoint-return)) { display: none; }
+  .game-screen .game-shell:has(.endpoint-return) { grid-template-rows: auto minmax(0,1fr); }
+  .game-screen .stage-hud:has(.endpoint-return) { display: flex; justify-content: end; }
+  .stage-hud:has(.endpoint-return) :is(.stage-progress, .world-tag) { display: none; }
+  .game-screen .endpoint-return { font-size: 10px; padding: 0; }
+  .endpoint-return button { min-height: 21px; }
+  .reading-intro .eyebrow, .reading-panel .entry-heading .card-kicker { display: none; }
+  .reading-panel .card-top { min-height: 20px; }
+  .reading-panel .detail-button { min-height: 25px; }
+  .reading-panel .contact-list > div { min-height: 17px; }
+  .reading-panel .contact-fallback button { min-height: 18px; }
 }

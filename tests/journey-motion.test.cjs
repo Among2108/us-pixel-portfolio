@@ -397,13 +397,13 @@ test('Reduced motion prevents automatic playback', t => {
   assert.equal(s.y, 0);
 });
 
-// Each pair straddles a portal, including the extra reading stops at Tofu.
-const portalScenes = [['skills', 'pick-us'], ['maipaws', 'icare'], ['training', 'contact']];
+// Each pair straddles a portal.
+const portalScenes = [['skills', 'tofu-systems'], ['maipaws', 'icare'], ['training', 'contact']];
 
 const chapters = [
   ['profile', 'skills'],
-  ['pick-us', 'deck-forge', 'maipaws'],
-  ['icare', 'tofu', 'tofu-systems', 'gift', 'delivery', 'lostfound', 'lostcash', 'tour', 'training'],
+  ['tofu-systems', 'gift', 'delivery', 'lostfound', 'lostcash', 'tour', 'pick-us', 'deck-forge', 'maipaws'],
+  ['icare', 'tofu', 'training'],
   ['contact'],
 ];
 
@@ -423,6 +423,28 @@ test('Chapter shortcuts and stop positions match the Projects-first itinerary', 
     }
   }
 });
+
+for (const reduced of [false, true]) {
+  test(`Native scroll reveals every card in order and retraces it without a click (reduced=${reduced})`, t => {
+    const s = session({ reduced });
+    t.after(() => s.dispose());
+    const expected = chapters.flat();
+    for (const direction of [1, -1]) {
+      const seen = [];
+      const steps = Math.ceil(s.range / 30);
+      for (let i = 0; i <= steps; i++) {
+        const y = s.range * (direction === 1 ? i : steps - i) / steps;
+        s.setY(y);
+        s.tick();
+        const { stop, portal, scenePosition, travelPosition } = s.api;
+        assert.equal(scenePosition, travelPosition, 'Each app advances the scene with the scroll');
+        if (portal < 0 && seen.at(-1) !== stop.id) seen.push(stop.id);
+      }
+      assert.deepEqual(seen, direction === 1 ? expected : [...expected].reverse());
+      assert.equal(s.scrollCommands.length, 0, 'Continuous manual scrolling must not be overridden');
+    }
+  });
+}
 
 function stopY(s, id) {
   return s.route.readingStops.find(stop => stop.id === id).at / s.route.routeLength * s.range;
@@ -464,7 +486,7 @@ test('Holding a touch keeps control of the warp, then releasing completes in the
   s.dispatch('touchstart', { target, touches: [finger] });
   // A browser can take over native panning before the user lifts the finger.
   s.dispatch('pointercancel', { target, pointerId: 1, pointerType: 'touch' });
-  s.setY((stopY(s, 'skills') + stopY(s, 'pick-us')) / 2 + 65);
+  s.setY((stopY(s, 'skills') + stopY(s, 'tofu-systems')) / 2 + 65);
   s.tick(150);
   assert.equal(s.api.portal, 0, 'No scrolling is forced while the finger is down');
   s.dispatch('touchmove', { target, touches: [finger] });
@@ -481,7 +503,7 @@ test('Holding a touch keeps control of the warp, then releasing completes in the
 test('Chapter navigation wins over a pending portal completion', t => {
   const s = session();
   t.after(() => s.dispose());
-  s.setY((stopY(s, 'skills') + stopY(s, 'pick-us')) / 2 + 40);
+  s.setY((stopY(s, 'skills') + stopY(s, 'tofu-systems')) / 2 + 40);
   s.tick();
   assert.equal(s.api.portal, 0);
   s.api.goTo('contact');

@@ -18,8 +18,7 @@ const iconPaths = {
   box: 'M4 5h16v3h2v13H2V8h2Zm2 3v2h12V8Zm-1 5v5h14v-5h-5v2h-4v-2Z',
   signal: 'M4 5h16v2h2v12H2V7h2Zm1 4v6h14V9l-5 4h-4Zm2-1 5 3 5-3Z',
   profile: 'M9 4h6v2h2v7h-2v2H9v-2H7V6h2ZM7 16h10v2h3v4H4v-4h3Z',
-  previous: 'M14 4h3v4h-4v3h8v3h-8v3h4v4h-3v-3h-4v-3H6v-5h4V7h4Z',
-  next: 'M10 4H7v4h4v3H3v3h8v3H7v4h3v-3h4v-3h4v-5h-4V7h-4Z',
+  swipe: 'M10 2h4v3h3v3h3v3h-4V9h-2V7h-4v2H8v2H4V8h3V5h3ZM10 12h4v3h3v3h3v3h-4v-2h-2v-2h-4v2H8v2H4v-3h3v-3h3Z',
   play: 'M6 3h3v2h3v2h3v2h3v2h3v3h-3v2h-3v2h-3v2H9v2H6Z',
   pause: 'M5 4h5v16H5Zm9 0h5v16h-5Z',
   settings: 'M3 6h6V3h4v3h8v3h-8v3H9V9H3Zm0 10h12v-3h4v3h2v3h-2v3h-4v-3H3Z',
@@ -100,11 +99,29 @@ function SkillsCard({ open }: { open: OpenDetail }) {
   </aside>
 }
 
-function EntryCard({ entry, open }: { entry: Entry; open: OpenDetail }) {
-  const index = entries.indexOf(entry)
-  const isProject = index >= 3
+function WorkplaceProject({ entry, open }: { entry: Entry; open: OpenDetail }) {
+  return <article className="story-card entry-card project-card workplace-project" data-entry-id={entry.id} data-art={entry.art}>
+    <CardTop title="WORKPLACE PROJECT" codeLabel="01/04" icon="crystal" />
+    <div className="card-body">
+      <h3>{entry.name}</h3>
+      <Tags tags={entry.tags} />
+      <p className="entry-copy">{entry.copy}</p>
+      <ol className="app-trail">
+        {tofuSystems.map((app, i) => <li key={app.id}><span>{code(i + 1)}</span>{app.name}</li>)}
+      </ol>
+      <DetailButton onClick={() => open('entry', entry.id)}>View project details</DetailButton>
+    </div>
+  </article>
+}
+
+const personalProjects = entries.filter(entry => entry.demoUrl)
+
+function EntryCard({ entry, open, goTo }: { entry: Entry; open: OpenDetail; goTo: (id: ReadingStopId) => void }) {
+  if (entry.id === 'tofu-systems') return <WorkplaceProject entry={entry} open={open} />
+  const isProject = Boolean(entry.demoUrl)
+  const counter = isProject ? `${code(personalProjects.indexOf(entry) + 2)}/04` : `${entry.id === 'icare' ? '01' : '02'}/03`
   return <article className={`story-card entry-card${isProject ? ' project-card' : ''}`} data-entry-id={entry.id} data-art={entry.art}>
-    <CardTop title={isProject ? 'PROJECT LOG' : 'EXPERIENCE LOG'} codeLabel={`${code(index % 3 + 1)}/03`} icon={isProject ? 'box' : 'crystal'} />
+    <CardTop title={isProject ? 'PERSONAL PROJECT' : 'EXPERIENCE LOG'} codeLabel={counter} icon={isProject ? 'crystal' : 'box'} />
     <div className="card-body">
       <div className="entry-heading"><div className="entry-art"><Artifact name={entry.art} /></div><div>
         <p className="card-kicker">{entry.category}</p><h3>{isProject && entry.demoUrl ? <a className="project-title" href={entry.demoUrl} target="_blank" rel="noopener noreferrer">{entry.name}</a> : entry.name}</h3>
@@ -112,7 +129,10 @@ function EntryCard({ entry, open }: { entry: Entry; open: OpenDetail }) {
       </div></div>
       <p className="entry-copy">{entry.copy}</p>
       {entry.images?.[0] && <Screenshot image={entry.images[0]} demoUrl={isProject ? entry.demoUrl : undefined} open={() => open('entry', entry.id)} />}
-      <DetailButton onClick={() => open('entry', entry.id)} />
+      <div className="entry-actions">
+        <DetailButton onClick={() => open('entry', entry.id)} />
+        {entry.id === 'tofu' && <button type="button" className="detail-button" onClick={() => goTo('tofu-systems')}>View the 5 apps I built</button>}
+      </div>
     </div>
   </article>
 }
@@ -122,7 +142,7 @@ function SystemCard({ system, open }: { system: typeof tofuSystems[number]; open
   return <article className="story-card system-card" data-parent-id={system.parentId}>
     <CardTop title="TOFU SKINCARE" codeLabel={`${index + 1} OF 5`} icon="crystal" />
     <div className="card-body">
-      <p className="card-kicker system-parent">Tofu Skincare / Internal Web Applications</p>
+      <p className="card-kicker system-parent">Built by Aslan Promjit</p>
       <h3>{system.name}</h3>
       <span className="status-badge">{system.badge}</span>
       <p className="entry-copy">{system.summary}</p>
@@ -134,7 +154,7 @@ function SystemCard({ system, open }: { system: typeof tofuSystems[number]; open
 
 function TrainingCard({ open }: { open: OpenDetail }) {
   return <article className="story-card training-card">
-    <CardTop title="TRAINING LOG" codeLabel="01/01" icon="star" />
+    <CardTop title="TRAINING LOG" codeLabel="03/03" icon="star" />
     <div className="card-body">
       <p className="card-kicker">Training</p>
       <h3>{training.name}</h3>
@@ -171,7 +191,7 @@ function ContactCard({ goTo, open }: { goTo: (id: ReadingStopId) => void; open: 
       </dl>
       <ContactLinks />
       <ResumeDownloads />
-      <div className="contact-fallback"><button onClick={() => goTo('pick-us')}>Projects</button><button onClick={() => goTo('icare')}>Work</button><button onClick={() => open('contact')}>View contact details</button></div>
+      <div className="contact-fallback"><button onClick={() => goTo(chapterStops[1])}>Projects</button><button onClick={() => goTo(chapterStops[2])}>Work</button><button onClick={() => open('contact')}>View contact details</button></div>
     </div>
   </aside>
 }
@@ -182,14 +202,11 @@ function StoryScene({ stop, open, goTo, covered }: {
   const beat = beats[stop.beatIndex]
   const entry = entries.find(item => item.id === stop.id)
   const system = tofuSystems.find(item => item.id === stop.id)
-  const title = system ? system.name : stop.id === 'training' ? 'TRAINING' : beat.title
-  const [line, accent] = title.split('|')
-  const intro = stop.id === 'profile' ? profile.intro : stop.id === 'contact' ? contact.body
-    : stop.id === 'skills' ? 'I build practical web applications and keep learning through hands-on projects.'
-    : !system && stop.id !== 'training' ? beat.copy : ''
+  const [line, accent] = beat.title.split('|')
+  const intro = system?.problem ?? (stop.id === 'skills' ? 'I build practical web applications and keep learning through hands-on projects.' : beat.copy)
   return <section className={`story-scene reading-layout scene-${stop.beatIndex}`} data-stop-id={stop.id} inert={covered} aria-labelledby="reading-title">
     <div className="reading-intro">
-      <p className="eyebrow"><i /> {system ? 'TOFU SKINCARE / INTERNAL WEB APPLICATIONS' : stop.id === 'training' ? `${code(stop.world + 1)} / TRAINING` : beat.label}</p>
+      <p className="eyebrow"><i /> {system ? 'TOFU SKINCARE / APPS I BUILT' : beat.label}</p>
       <h2 id="reading-title" className="reading-title">{line}{accent && <><br /><span>{accent}</span></>}</h2>
       {intro && <p className="intro-copy">{intro}</p>}
       {(system || stop.id === 'training') && <p className="intro-copy compact-summary">{system?.summary ?? training.copy}</p>}
@@ -199,7 +216,7 @@ function StoryScene({ stop, open, goTo, covered }: {
         : stop.id === 'contact' ? <ContactCard goTo={goTo} open={open} />
         : system ? <SystemCard system={system} open={open} />
         : stop.id === 'training' ? <TrainingCard open={open} />
-        : entry ? <EntryCard entry={entry} open={open} /> : null}
+        : entry ? <EntryCard entry={entry} open={open} goTo={goTo} /> : null}
     </div>
   </section>
 }
@@ -305,14 +322,46 @@ function ImageGallery({ images, demoUrl }: { images?: readonly PortfolioImage[];
   return supplied?.length ? <div className="detail-gallery">{supplied.map(image => <Screenshot key={image.id} image={image} expanded demoUrl={demoUrl} />)}</div> : null
 }
 
+// Physical signs share the cards' coordinates. As the camera advances, the
+// previous marker passes the mascot and the incoming one enters from the right.
+const signNames: Record<ReadingStopId, string> = {
+  profile: 'Start', skills: 'Skills', 'tofu-systems': 'Tofu apps',
+  gift: 'Gift & Stock', delivery: 'Delivery', lostfound: 'Lost & Found',
+  lostcash: 'Cash log', tour: 'Tour hub', 'pick-us': 'PICK US',
+  'deck-forge': 'DECK FORGE', maipaws: 'MaiPaws', icare: 'iCare',
+  tofu: 'Tofu Skincare', training: 'Generation', contact: 'Contact',
+}
+
+function TrailSigns({ position, index, motion, playing }: {
+  position: number; index: number; motion: boolean; playing: boolean
+}) {
+  return <div className="trail-signs" aria-hidden="true">
+    {readingStops.map((item, i) => {
+      const delta = motion ? item.at - position : i - index
+      if (delta < -.85 || delta > .55) return null
+      const start = !i && !playing
+      return <div key={item.id} className="trail-post" style={{ '--offset': delta } as CSSProperties}>
+        <div className="trail-board">
+          {start ? <>
+            <span className="desktop-guide"><Icon name="mouse" />Scroll to walk</span>
+            <span className="touch-guide"><Icon name="swipe" />Swipe up to walk</span>
+          </> : <><b>{code(i + 1)}</b>{signNames[item.id]}</>}
+        </div>
+      </div>
+    })}
+  </div>
+}
+
 export default function App() {
   const track = useRef<HTMLElement>(null)
+  const swipeStart = useRef<number | null>(null)
+  const [snapSwipe, setSnapSwipe] = useState(false)
   const screen = useRef<HTMLDivElement>(null)
   const focusStartAfterReplay = useRef(false)
   const replayButton = useRef<HTMLButtonElement>(null)
   const [detail, setDetail] = useState<{ kind: Detail; id?: string } | null>(null)
   const journey = useJourney(track, screen, detail !== null)
-  const { stop, stopIndex, world, portal, phase, cover, progress, running, direction, playing, autoState, ended, reduced, motion, speed, goTo, next, previous, play, pause, pauseForInteraction, setSpeed, setMotion } = journey
+  const { stop, stopIndex, world, portal, phase, cover, progress, running, direction, playing, autoState, ended, reduced, motion, speed, goTo, play, pause, pauseForInteraction, setSpeed, setMotion } = journey
   const { replayState, replaySeconds, replayOpacity, replayAuto, replayNow, stayHere } = journey
   const returning = replayState === 'returning'
   const chapter = worlds[world]
@@ -351,13 +400,18 @@ export default function App() {
     modalContent = <><div className="full-skills">{skills.map(group => <section key={group.id}><h3>{group.label}</h3><Tags tags={group.items} /></section>)}</div><p>{profile.aiDescription}</p></>
   } else if (detailEntry) {
     modalTitle = detailEntry.name
-    modalContent = <><p className="dialog-role">{detailEntry.category}</p>{detailEntry.badge && <span className="status-badge">{detailEntry.badge}</span>}<p>{detailEntry.copy}</p>{detailEntry.detail.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-      {detailEntry.id === 'tofu-systems' ? <ul className="system-list">{tofuSystems.map(system => <li key={system.id}>{system.name}</li>)}</ul> : <><h3>{entries.indexOf(detailEntry) >= 3 ? 'Technologies' : 'Experience areas'}</h3><Tags tags={detailEntry.tags} /></>}
+    modalContent = <><p className="dialog-role">{detailEntry.category}</p>{detailEntry.badge && <span className="status-badge">{detailEntry.badge}</span>}{detailEntry.id !== 'tofu-systems' && <p>{detailEntry.copy}</p>}{detailEntry.detail.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+      {detailEntry.id === 'tofu-systems' ? <ul className="system-list">{tofuSystems.map(system => <li key={system.id}>{system.name}</li>)}</ul> : <><h3>{detailEntry.demoUrl ? 'Technologies' : 'Experience areas'}</h3><Tags tags={detailEntry.tags} /></>}
       {detailEntry.demoUrl && <a href={detailEntry.demoUrl} target="_blank" rel="noopener noreferrer">Visit {detailEntry.name}</a>}
       <ImageGallery images={detailEntry.images} demoUrl={detailEntry.demoUrl} /></>
   } else if (detailSystem) {
     modalTitle = detailSystem.name
-    modalContent = <><p className="dialog-role">Tofu Skincare / Internal Web Applications / {tofuSystems.indexOf(detailSystem) + 1} of 5</p><span className="status-badge">{detailSystem.badge}</span><p>{detailSystem.summary}</p>{detailSystem.detail.map(paragraph => <p key={paragraph}>{paragraph}</p>)}<ImageGallery images={detailSystem.images} /></>
+    modalContent = <><p className="dialog-role">Tofu Skincare / Built by Aslan Promjit · {tofuSystems.indexOf(detailSystem) + 1} of 5</p>
+      <Tags tags={['Google Apps Script', 'Google Sheets']} />
+      <h3>The problem</h3><p>{detailSystem.problem}</p>
+      <h3>What I built</h3><p>{detailSystem.summary}</p>
+      <h3>{detailSystem.id === 'gift' ? 'Result' : 'How staff use it'}</h3>
+      {detailSystem.detail.map(paragraph => <p key={paragraph}>{paragraph}</p>)}<ImageGallery images={detailSystem.images} /></>
   } else if (detail?.kind === 'training') {
     modalTitle = training.name
     modalContent = <><p className="dialog-role">Training</p><p>{training.copy}</p>{training.detail.map(paragraph => <p key={paragraph}>{paragraph}</p>)}<ImageGallery images={training.images} /></>
@@ -369,17 +423,38 @@ export default function App() {
     modalContent = <><fieldset className="speed-options"><legend>Auto Run speed</legend>{(['Slow', 'Normal', 'Fast'] as const).map(value => <label key={value}><input type="radio" name="tour-speed" checked={speed === value} onChange={() => setSpeed(value)} /> {value}</label>)}</fieldset>
       <label className="motion-setting"><input type="checkbox" checked={motion && !reduced} disabled={reduced} onChange={event => setMotion(event.target.checked)} /> Motion</label>
       <div className="sound-setting"><span>World music &amp; sound effects</span><button type="button" className="detail-button" onClick={sound.toggle} disabled={!sound.supported} aria-pressed={sound.enabled}>{sound.pending ? 'Cancel' : sound.enabled ? 'Sound on' : 'Sound off'}</button></div>
+      <p>Scroll down or swipe up to walk. Reverse to retrace your steps. You can also use the left and right arrow keys or choose a world above.</p>
       <p>Turn sound on for each world’s melody, jumps, and portals.</p>
       <p>{reduced ? 'Your reduced-motion preference keeps the world still and Auto Run unavailable.' : 'Auto Run travels continuously through every world. Choose a comfortable speed, or pause whenever you want to read. Scrolling, opening details, or leaving this tab pauses the tour; choose Play to continue.'}</p>
       {!reduced && <p>Motion controls the mascot’s idle gestures, background drift, and pixel dust transitions.</p>}</>
   }
 
   return (
-    <main className="scroll-track" ref={track} style={{ '--route-size': routeLength } as CSSProperties}>
+    <main className="scroll-track" ref={track} style={{ '--route-size': routeLength } as CSSProperties}
+      data-snap={snapSwipe && !playing && !returning && !detail ? '' : undefined}
+      onClickCapture={() => setSnapSwipe(false)}
+      onKeyDownCapture={() => setSnapSwipe(false)}
+      onTouchStart={event => {
+        // Keep short reading adjustments and pauses exactly where the reader left them.
+        swipeStart.current = event.touches.length === 1 && !detail ? event.touches[0].clientY : null
+        setSnapSwipe(false)
+      }}
+      onTouchMove={event => {
+        if (swipeStart.current !== null && event.touches.length === 1 &&
+            Math.abs(event.touches[0].clientY - swipeStart.current) > 115) {
+          swipeStart.current = null
+          setSnapSwipe(true)
+        }
+      }}>
+      <div className="reading-anchors" aria-hidden="true">
+        {readingStops.map(item => <i key={item.id} style={{ '--at': item.at } as CSSProperties} />)}
+      </div>
       <h1 className="sr-only">Aslan Promjit — Junior Full-Stack Developer</h1>
+      <p className="sr-only">Scroll or use the left and right arrow keys to follow all {readingStops.length} stops. The navigation buttons jump to each world.</p>
       <div className={`game-screen stage world-${chapter.themeIndex}${!motion || reduced ? ' motion-off' : ''}${reduced ? ' reduced-motion' : ''}`} ref={screen} style={style}>
         <div className="scene-plane">
           <WorldArt world={chapter.themeIndex} prop={prop} tileCount={journey.sceneryTileCount} />
+          <TrailSigns position={journey.travelPosition} index={stopIndex} motion={motion && !reduced} playing={playing} />
           <header className="masthead" inert={returning}>
             <div className="frame-width masthead-inner">
               <button className="brand" onClick={() => goTo('profile')} aria-label="ASLAN.EXE Pixel Runner — back to start">
@@ -392,8 +467,6 @@ export default function App() {
                 </button>)}
               </nav>
               <div className="journey-controls" role="group" aria-label="Journey controls">
-                <button className="journey-control" onClick={previous} disabled={stopIndex === 0} aria-label="Previous stop" title="Previous stop"><Icon name="previous" /></button>
-                <button className="journey-control" onClick={next} disabled={stopIndex === readingStops.length - 1} aria-label="Next stop" title="Next stop"><Icon name="next" /></button>
                 <button data-auto-play className="journey-control auto-play" onClick={canPause ? pause : play} disabled={reduced || (ended && !canPause)} aria-label={playbackLabel} title={playbackLabel}><Icon name={canPause ? 'pause' : 'play'} /><span>{canPause ? 'Pause' : 'Play'}</span></button>
                 <button type="button" data-audio-toggle data-audio-state={sound.pending ? 'starting' : sound.enabled ? 'on' : 'off'} className="journey-control sound-toggle" onClick={sound.toggle} disabled={!sound.supported} aria-pressed={sound.enabled} aria-busy={sound.pending} aria-label={sound.supported ? 'Sound' : 'Sound unavailable in this browser'} title={sound.supported ? soundLabel : 'Sound unavailable in this browser'}><Icon name={sound.enabled ? 'soundOn' : 'soundOff'} /></button>
                 <button className="journey-control" onClick={() => open('settings')} aria-label="Tour settings" title="Tour settings" aria-haspopup="dialog"><Icon name="settings" /></button>
@@ -401,14 +474,14 @@ export default function App() {
             </div>
             {sound.error && <p className="sound-feedback" role="status">{sound.error}</p>}
           </header>
-          <Dino running={!reduced && running} unicorn={chapter.id === 'experience'} world={chapter.themeIndex} greeting={stop.id === 'profile'} motion={motion && !reduced} interactive={portal < 0 && !returning && detail === null} onJump={sound.jump} />
+          <Dino running={!reduced && running} unicorn={chapter.themeIndex === 1} world={chapter.themeIndex} greeting={stop.id === 'profile'} motion={motion && !reduced} interactive={portal < 0 && !returning && detail === null} onJump={sound.jump} />
           <div className="game-shell frame-width" inert={returning}>
             <div className="stage-hud">
               <span className="world-tag"><Icon name={portal >= 0 ? 'star' : worldIcons[chapter.themeIndex]} /> {portal >= 0 && !reduced ? portals[portal].name : <>WORLD {code(world + 1)} <b>/</b> {chapter.theme}</>}</span>
               <div className="stage-progress">
                 <span className="reading-count" aria-label={`Stop ${stopIndex + 1} of ${readingStops.length}`}>{code(stopIndex + 1)}/{readingStops.length}</span>
                 <div className="progress-meter" role="progressbar" aria-label="Story progress" aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${progress * 100}%` }} /></div>
-                <span className="tour-status" data-auto-state={autoState}><span role="status">{autoState === 'travelling' ? 'Auto Run' : autoState === 'ended' ? 'Finished' : 'Paused'}</span></span>
+                <span className="tour-status" data-auto-state={autoState}><span role="status">{autoState === 'travelling' ? 'Auto Run' : autoState === 'ended' ? 'Finished' : <><span className="desktop-guide">Scroll</span><span className="touch-guide">Swipe</span></>}</span></span>
               </div>
               {ended && !returning && <div className="endpoint-return" data-replay-state={replayState}>
                 {returnPending && <span className="return-countdown" style={{ visibility: replaySeconds === null ? 'hidden' : 'visible' }}>Returning to start in <span>{replaySeconds ?? 30}</span>s</span>}
@@ -417,7 +490,7 @@ export default function App() {
                 <button type="button" ref={replayButton} onClick={() => { focusStartAfterReplay.current = true; replayNow() }}>Replay now</button>
               </div>}
             </div>
-            <div className="scene-track">
+            <div className="scene-track" style={{ '--card-drift': motion && !reduced ? Math.max(-1, Math.min(1, (stop.at - journey.travelPosition) * 2)) : 0 } as CSSProperties}>
               <StoryScene key={stop.id} stop={stop} open={open} goTo={goTo} covered={!reduced && cover >= .65} />
             </div>
           </div>
