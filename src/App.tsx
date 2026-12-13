@@ -477,7 +477,7 @@ export default function App() {
                 <button type="button" ref={replayButton} onClick={() => { focusStartAfterReplay.current = true; replayNow() }}>Replay now</button>
               </div>}
             </div>
-            <div className="scene-track" style={{ '--card-drift': motion && !reduced ? Math.max(-1, Math.min(1, (stop.at - journey.travelPosition) * 2)) : 0 } as CSSProperties}>
+            <div className="scene-track">
               <StoryScene key={stop.id} stop={stop} open={open} goTo={goTo} covered={!reduced && cover >= .65} />
             </div>
           </div>
