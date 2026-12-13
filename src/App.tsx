@@ -18,6 +18,8 @@ const iconPaths = {
   box: 'M4 5h16v3h2v13H2V8h2Zm2 3v2h12V8Zm-1 5v5h14v-5h-5v2h-4v-2Z',
   signal: 'M4 5h16v2h2v12H2V7h2Zm1 4v6h14V9l-5 4h-4Zm2-1 5 3 5-3Z',
   profile: 'M9 4h6v2h2v7h-2v2H9v-2H7V6h2ZM7 16h10v2h3v4H4v-4h3Z',
+  previous: 'M14 4h3v4h-4v3h8v3h-8v3h4v4h-3v-3h-4v-3H6v-5h4V7h4Z',
+  next: 'M10 4H7v4h4v3H3v3h8v3H7v4h3v-3h4v-3h4v-5h-4V7h-4Z',
   swipe: 'M10 2h4v3h3v3h3v3h-4V9h-2V7h-4v2H8v2H4V8h3V5h3ZM10 12h4v3h3v3h3v3h-4v-2h-2v-2h-4v2H8v2H4v-3h3v-3h3Z',
   play: 'M6 3h3v2h3v2h3v2h3v2h3v3h-3v2h-3v2h-3v2H9v2H6Z',
   pause: 'M5 4h5v16H5Zm9 0h5v16h-5Z',
@@ -322,33 +324,16 @@ function ImageGallery({ images, demoUrl }: { images?: readonly PortfolioImage[];
   return supplied?.length ? <div className="detail-gallery">{supplied.map(image => <Screenshot key={image.id} image={image} expanded demoUrl={demoUrl} />)}</div> : null
 }
 
-// Physical signs share the cards' coordinates. As the camera advances, the
-// previous marker passes the mascot and the incoming one enters from the right.
-const signNames: Record<ReadingStopId, string> = {
-  profile: 'Start', skills: 'Skills', 'tofu-systems': 'Tofu apps',
-  gift: 'Gift & Stock', delivery: 'Delivery', lostfound: 'Lost & Found',
-  lostcash: 'Cash log', tour: 'Tour hub', 'pick-us': 'PICK US',
-  'deck-forge': 'DECK FORGE', maipaws: 'MaiPaws', icare: 'iCare',
-  tofu: 'Tofu Skincare', training: 'Generation', contact: 'Contact',
-}
-
-function TrailSigns({ position, index, motion, playing }: {
-  position: number; index: number; motion: boolean; playing: boolean
-}) {
+function StartSign({ offset, playing }: { offset: number; playing: boolean }) {
   return <div className="trail-signs" aria-hidden="true">
-    {readingStops.map((item, i) => {
-      const delta = motion ? item.at - position : i - index
-      if (delta < -.85 || delta > .55) return null
-      const start = !i && !playing
-      return <div key={item.id} className="trail-post" style={{ '--offset': delta } as CSSProperties}>
-        <div className="trail-board">
-          {start ? <>
-            <span className="desktop-guide"><Icon name="mouse" />Scroll to walk</span>
-            <span className="touch-guide"><Icon name="swipe" />Swipe up to walk</span>
-          </> : <><b>{code(i + 1)}</b>{signNames[item.id]}</>}
-        </div>
+    <div className="trail-post" style={{ '--offset': offset } as CSSProperties}>
+      <div className="trail-board">
+        {playing ? <><b>01</b>Start</> : <>
+          <span className="desktop-guide"><Icon name="mouse" />Scroll to walk</span>
+          <span className="touch-guide"><Icon name="swipe" />Swipe up to walk</span>
+        </>}
       </div>
-    })}
+    </div>
   </div>
 }
 
@@ -361,7 +346,7 @@ export default function App() {
   const replayButton = useRef<HTMLButtonElement>(null)
   const [detail, setDetail] = useState<{ kind: Detail; id?: string } | null>(null)
   const journey = useJourney(track, screen, detail !== null)
-  const { stop, stopIndex, world, portal, phase, cover, progress, running, direction, playing, autoState, ended, reduced, motion, speed, goTo, play, pause, pauseForInteraction, setSpeed, setMotion } = journey
+  const { stop, stopIndex, world, portal, phase, cover, progress, running, direction, playing, autoState, ended, reduced, motion, speed, goTo, next, previous, play, pause, pauseForInteraction, setSpeed, setMotion } = journey
   const { replayState, replaySeconds, replayOpacity, replayAuto, replayNow, stayHere } = journey
   const returning = replayState === 'returning'
   const chapter = worlds[world]
@@ -423,7 +408,7 @@ export default function App() {
     modalContent = <><fieldset className="speed-options"><legend>Auto Run speed</legend>{(['Slow', 'Normal', 'Fast'] as const).map(value => <label key={value}><input type="radio" name="tour-speed" checked={speed === value} onChange={() => setSpeed(value)} /> {value}</label>)}</fieldset>
       <label className="motion-setting"><input type="checkbox" checked={motion && !reduced} disabled={reduced} onChange={event => setMotion(event.target.checked)} /> Motion</label>
       <div className="sound-setting"><span>World music &amp; sound effects</span><button type="button" className="detail-button" onClick={sound.toggle} disabled={!sound.supported} aria-pressed={sound.enabled}>{sound.pending ? 'Cancel' : sound.enabled ? 'Sound on' : 'Sound off'}</button></div>
-      <p>Scroll down or swipe up to walk. Reverse to retrace your steps. You can also use the left and right arrow keys or choose a world above.</p>
+      <p>Scroll down or swipe up to walk. Reverse to retrace your steps. Use the arrow buttons above or the left and right arrow keys to move one stop at a time.</p>
       <p>Turn sound on for each world’s melody, jumps, and portals.</p>
       <p>{reduced ? 'Your reduced-motion preference keeps the world still and Auto Run unavailable.' : 'Auto Run travels continuously through every world. Choose a comfortable speed, or pause whenever you want to read. Scrolling, opening details, or leaving this tab pauses the tour; choose Play to continue.'}</p>
       {!reduced && <p>Motion controls the mascot’s idle gestures, background drift, and pixel dust transitions.</p>}</>
@@ -450,11 +435,11 @@ export default function App() {
         {readingStops.map(item => <i key={item.id} style={{ '--at': item.at } as CSSProperties} />)}
       </div>
       <h1 className="sr-only">Aslan Promjit — Junior Full-Stack Developer</h1>
-      <p className="sr-only">Scroll or use the left and right arrow keys to follow all {readingStops.length} stops. The navigation buttons jump to each world.</p>
+      <p className="sr-only">Scroll, use the arrow keys, or press Previous stop and Next stop to follow all {readingStops.length} stops. The world tabs jump to each chapter.</p>
       <div className={`game-screen stage world-${chapter.themeIndex}${!motion || reduced ? ' motion-off' : ''}${reduced ? ' reduced-motion' : ''}`} ref={screen} style={style}>
         <div className="scene-plane">
           <WorldArt world={chapter.themeIndex} prop={prop} tileCount={journey.sceneryTileCount} />
-          <TrailSigns position={journey.travelPosition} index={stopIndex} motion={motion && !reduced} playing={playing} />
+          {stop.id === 'profile' && <StartSign offset={motion && !reduced ? stop.at - journey.travelPosition : 0} playing={playing} />}
           <header className="masthead" inert={returning}>
             <div className="frame-width masthead-inner">
               <button className="brand" onClick={() => goTo('profile')} aria-label="ASLAN.EXE Pixel Runner — back to start">
@@ -467,6 +452,8 @@ export default function App() {
                 </button>)}
               </nav>
               <div className="journey-controls" role="group" aria-label="Journey controls">
+                <button className="journey-control" onClick={previous} disabled={stopIndex === 0} aria-label="Previous stop" title="Previous stop"><Icon name="previous" /></button>
+                <button className="journey-control" onClick={next} disabled={stopIndex === readingStops.length - 1} aria-label="Next stop" title="Next stop"><Icon name="next" /></button>
                 <button data-auto-play className="journey-control auto-play" onClick={canPause ? pause : play} disabled={reduced || (ended && !canPause)} aria-label={playbackLabel} title={playbackLabel}><Icon name={canPause ? 'pause' : 'play'} /><span>{canPause ? 'Pause' : 'Play'}</span></button>
                 <button type="button" data-audio-toggle data-audio-state={sound.pending ? 'starting' : sound.enabled ? 'on' : 'off'} className="journey-control sound-toggle" onClick={sound.toggle} disabled={!sound.supported} aria-pressed={sound.enabled} aria-busy={sound.pending} aria-label={sound.supported ? 'Sound' : 'Sound unavailable in this browser'} title={sound.supported ? soundLabel : 'Sound unavailable in this browser'}><Icon name={sound.enabled ? 'soundOn' : 'soundOff'} /></button>
                 <button className="journey-control" onClick={() => open('settings')} aria-label="Tour settings" title="Tour settings" aria-haspopup="dialog"><Icon name="settings" /></button>

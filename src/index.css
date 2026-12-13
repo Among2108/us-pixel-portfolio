@@ -509,7 +509,7 @@
 .masthead .site-nav { justify-self: center; }
 .journey-controls {
   --control-size: 40px;
-  justify-self: end; display: grid; grid-template-columns: 80px var(--control-size) var(--control-size); gap: 4px;
+  justify-self: end; display: grid; grid-template-columns: var(--control-size) var(--control-size) 80px var(--control-size) var(--control-size); gap: 4px;
 }
 .journey-control {
   height: var(--control-size); width: 100%; display: inline-flex; gap: 6px; align-items: center; justify-content: center;
@@ -725,7 +725,7 @@
   .game-screen.stage { --character-size: clamp(58px, 17vw, 92px); --jump-clearance: clamp(32px, 8svh, 76px); }
   .game-screen .masthead-inner { grid-template: 'brand controls' auto 'chapters chapters' auto / minmax(0, 1fr) auto; gap: 2px 6px; padding-block: 5px 2px; }
   .masthead .brand { grid-area: brand; gap: 6px; }
-  .masthead .journey-controls { grid-area: controls; --control-size: 37px; grid-template-columns: 66px var(--control-size) var(--control-size); gap: 3px; }
+  .masthead .journey-controls { grid-area: controls; --control-size: 37px; grid-template-columns: var(--control-size) var(--control-size) 66px var(--control-size) var(--control-size); gap: 3px; }
   .masthead .site-nav { grid-area: chapters; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; width: 100%; padding-block: 3px 4px; }
   .masthead .site-nav .world-tab { min-height: 36px; padding: 3px 5px; gap: 5px; font-size: 12px; }
   .masthead .nav-icon { width: 21px; height: 21px; }
@@ -847,15 +847,14 @@
   .game-screen:has(.endpoint-return) .contact-card .card-body { padding-block: 5px; }
 }
 @media (max-width: 380px) {
-  .masthead .journey-controls { --control-size: 34px; grid-template-columns: repeat(3, var(--control-size)); }
+  .masthead .journey-controls { --control-size: 34px; grid-template-columns: repeat(5, var(--control-size)); }
   .masthead .auto-play > span { display: none; }
   .masthead .brand-mark, .masthead .brand-wordmark small { display: none; }
   .journey-control { font-size: 11px; gap: 3px; }
   .game-screen .stage-hud { gap: 3px; }
 }
 
-/* Let the scenery and the physical markers carry the movement. The content
-   stays inside the frame, including when the user stops between two signs. */
+/* The opening cue travels with the ground until the reader leaves the profile. */
 .trail-signs {
   position: absolute; left: 0; right: 0; bottom: var(--ground-height);
   pointer-events: none; z-index: 4;
