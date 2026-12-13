@@ -89,8 +89,8 @@ function session({ hz = 60, lag = false, jitter = false, start = 0, reduced = fa
     },
   };
 
-  class Element {
-    constructor(selectors = '') { this.selectors = selectors; }
+  class Element extends EventTarget {
+    constructor(selectors = '') { super(); this.selectors = selectors; }
     closest(query) {
       return query.split(',').some(selector => this.selectors.includes(selector.trim())) ? this : null;
     }
@@ -450,6 +450,43 @@ function stopY(s, id) {
   return s.route.readingStops.find(stop => stop.id === id).at / s.route.routeLength * s.range;
 }
 
+for (const [speed, pace] of Object.entries({ Slow: .12, Normal: .18, Fast: .26 })) {
+  for (const hz of [30, 120]) {
+    test(`${speed} at ${hz} Hz crosses each portal in one short burst and keeps the reading pace`, t => {
+      for (const [index, [before, after]] of portalScenes.entries()) {
+        const s = session({ hz, lag: true });
+        t.after(() => s.dispose());
+        s.api.setSpeed(speed);
+        s.api.goTo(before);
+        s.tick(2);
+        s.api.play();
+        s.tick(hz);
+        const start = s.api.travelPosition;
+        s.tick(hz);
+        assert.ok(Math.abs(s.api.travelPosition - start - pace) < .004);
+        for (let n = 0; n < 4 * hz && s.api.portal < 0; n++) s.tick();
+        assert.equal(s.api.portal, index);
+        const entered = s.time;
+        let fullCover = false;
+        while (s.api.portal >= 0 && s.time - entered < 1200) {
+          fullCover ||= s.api.cover === 1;
+          assert.equal(s.api.playing, true);
+          s.tick();
+        }
+        assert.equal(fullCover, true, 'The scene changes behind the fully opaque portal');
+        assert.equal(s.api.portal, -1);
+        assert.ok(Math.abs(s.time - entered - 780) < 70, 'Warp length is independent of reading speed');
+        assert.equal(s.api.stop.id, after);
+        if (after !== 'contact') {
+          const exit = s.api.travelPosition;
+          s.tick(hz);
+          assert.ok(Math.abs(s.api.travelPosition - exit - pace) < .004);
+        }
+      }
+    });
+  }
+}
+
 for (const [index, [before, after]] of portalScenes.entries()) {
   for (const forward of [true, false]) {
     const from = forward ? before : after;
@@ -499,6 +536,31 @@ test('Holding a touch keeps control of the warp, then releasing completes in the
   assert.equal(s.api.stop.id, 'skills');
   assert.equal(s.api.playing, false);
 });
+
+for (const release of ['touchend', 'touchcancel']) {
+  test(`A reverse swipe ending on a removed card clears the portal on ${release}`, t => {
+    for (const [before, after] of portalScenes) {
+      const s = session();
+      t.after(() => s.dispose());
+      s.api.goTo(after);
+      s.tick(2);
+      const target = new s.Element();
+      s.dispatch('pointerdown', { target, pointerId: 7 });
+      s.dispatch('touchstart', { target });
+      s.dispatch('pointercancel', { target, pointerId: 7 });
+      s.setY(stopY(s, before) + .57 * (stopY(s, after) - stopY(s, before)));
+      s.tick(30);
+      assert.ok(s.api.portal >= 0, 'The warp follows a held finger');
+      assert.equal(s.api.direction, -1);
+      // No window event after React has unmounted the target.
+      target.dispatchEvent(Object.assign(new Event(release), { touches: [] }));
+      s.tick(9);
+      assert.equal(s.api.portal, -1);
+      assert.equal(s.api.stop.id, before);
+      assert.equal(s.api.playing, false);
+    }
+  });
+}
 
 test('Chapter navigation wins over a pending portal completion', t => {
   const s = session();

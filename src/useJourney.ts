@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import { beats, clamp, readRoute, routeEnd, worldStops } from './story'
+import { beats, clamp, portals, readRoute, routeEnd, worldStops } from './story'
 import { minimumSceneryTileWidth } from './scenery'
 
 type Speed = 'Slow' | 'Normal' | 'Fast'
@@ -39,12 +39,33 @@ export function readJourney(travelPosition: number) {
   }
 }
 
-// Continuous speeds leave each card visible for several seconds without
-// inserting a stop or changing the dinosaur's gait at chapter boundaries.
+// Route units per second while a card is available to read.
 const speedOptions: Record<Speed, number> = {
   Slow: .12,
   Normal: .18,
   Fast: .26,
+}
+
+// Match one cycle of the warp streaks at every reading speed. Split frames
+// at the portal edges so spare time advances the next card at its normal pace.
+const warpSeconds = .78
+function advanceTour(position: number, seconds: number, speed: Speed) {
+  const pace = speedOptions[speed]
+  for (const { start, end } of portals) {
+    if (position >= end) continue
+    if (position < start) {
+      const untilWarp = (start - position) / pace
+      if (seconds <= untilWarp) return position + seconds * pace
+      seconds -= untilWarp
+      position = start
+    }
+    const warpPace = (end - start) / warpSeconds
+    const untilExit = (end - position) / warpPace
+    if (seconds <= untilExit) return position + seconds * warpPace
+    seconds -= untilExit
+    position = end
+  }
+  return Math.min(routeLength, position + seconds * pace)
 }
 
 const motionPreference = 'aslan-ambient-motion'
@@ -52,6 +73,7 @@ const blockingOverlay = 'dialog[open], [role="dialog"][aria-modal="true"], [data
 const scrollTolerance = 2
 const manualDirectionThreshold = 2
 const geometryTolerance = 1
+const portalQuietMs = 100
 const settleQuietTime = 180
 const settleMinimumTime = 220
 const replayIdleMs = 30_000
@@ -92,7 +114,7 @@ type ActiveTour =
   | {
     phase: 'travelling'
     lastTime: number
-    fraction: number
+    position: number
     lastY: number
     requestedY: number
   }
@@ -168,6 +190,7 @@ export function useJourney(track: RefObject<HTMLElement | null>, screen: RefObje
   const replayFrame = useRef(0)
   const activePointers = useRef(new Set<number>())
   const touchHeld = useRef(false)
+  const armPortalLanding = useRef<(() => void) | null>(null)
   const portalDestinationY = useRef<number | null>(null)
   const journey = readJourney(travelPosition)
   const portal = journey.portal
@@ -439,12 +462,32 @@ export function useJourney(track: RefObject<HTMLElement | null>, screen: RefObje
       activity(event)
       if (!isTourExemptControl(event.target)) pauseForInteraction()
     }
-    // Native panning can cancel the pointer before the finger lifts on iOS.
+    // A swipe can replace its original card before the finger lifts. In that
+    // case touchend reaches the detached target but never bubbles to window.
+    const touchTargets = new Set<Element>()
+    function clearTouches() {
+      for (const target of touchTargets) {
+        target.removeEventListener('touchend', touchend, true)
+        target.removeEventListener('touchcancel', touchend, true)
+      }
+      touchTargets.clear()
+      touchHeld.current = false
+    }
+    function touchend(event: Event) {
+      if ((event as TouchEvent).touches.length > 0) return
+      clearTouches()
+      armPortalLanding.current?.()
+    }
     const touchstart = (event: TouchEvent) => {
+      if (event.touches.length === 1) clearTouches()
       touchHeld.current = true
+      if (event.target instanceof Element) {
+        touchTargets.add(event.target)
+        event.target.addEventListener('touchend', touchend, { capture: true, passive: true })
+        event.target.addEventListener('touchcancel', touchend, { capture: true, passive: true })
+      }
       interruptUnlessExempt(event)
     }
-    const touchend = (event: TouchEvent) => { touchHeld.current = event.touches.length > 0 }
     const pointerdown = (event: PointerEvent) => {
       if (event.isTrusted) {
         activePointers.current.add(event.pointerId)
@@ -489,13 +532,14 @@ export function useJourney(track: RefObject<HTMLElement | null>, screen: RefObje
       resetReplayClock()
       if (document.hidden) {
         activePointers.current.clear()
-        touchHeld.current = false
+        clearTouches()
         pauseForInteraction()
       }
     }
     const blur = () => {
       activePointers.current.clear()
-      touchHeld.current = false
+      clearTouches()
+      armPortalLanding.current?.()
     }
     window.addEventListener('wheel', interrupt, { passive: true, capture: true })
     window.addEventListener('touchstart', touchstart, { passive: true, capture: true })
@@ -512,6 +556,7 @@ export function useJourney(track: RefObject<HTMLElement | null>, screen: RefObje
     window.addEventListener('blur', blur)
     document.addEventListener('visibilitychange', visibility)
     return () => {
+      clearTouches()
       window.removeEventListener('wheel', interrupt, true)
       window.removeEventListener('touchstart', touchstart, true)
       window.removeEventListener('touchend', touchend, true)
@@ -547,13 +592,15 @@ export function useJourney(track: RefObject<HTMLElement | null>, screen: RefObje
     }
     const arm = () => {
       window.clearTimeout(timer)
-      timer = window.setTimeout(finish, settleQuietTime)
+      timer = window.setTimeout(finish, portalQuietMs)
     }
-    const events = ['scroll', 'wheel', 'pointerup', 'pointercancel', 'touchend', 'touchcancel'] as const
+    armPortalLanding.current = arm
+    const events = ['scroll', 'wheel', 'pointerup', 'pointercancel'] as const
     for (const event of events) window.addEventListener(event, arm, { passive: true })
     document.addEventListener('visibilitychange', arm)
     arm()
     return () => {
+      armPortalLanding.current = null
       window.clearTimeout(timer)
       for (const event of events) window.removeEventListener(event, arm)
       document.removeEventListener('visibilitychange', arm)
@@ -569,7 +616,10 @@ export function useJourney(track: RefObject<HTMLElement | null>, screen: RefObje
     if (window.scrollY >= destinationY - 1) return
 
     const beginTravel = (y: number, now: number) => {
-      runtime.current = { phase: 'travelling', lastTime: now, fraction: 0, lastY: y, requestedY: y }
+      runtime.current = {
+        phase: 'travelling', lastTime: now, position: Math.max(0, (y - layout.top) / pixelsPerUnit),
+        lastY: y, requestedY: y,
+      }
       setRunning(true)
     }
 
@@ -626,14 +676,12 @@ export function useJourney(track: RefObject<HTMLElement | null>, screen: RefObje
           pauseForInteraction()
           return
         }
-        // Accumulate only fractional pixels so high-refresh-rate displays
-        // can move at the same elapsed-time speed as 60 Hz displays. Reading
-        // stops remain navigation targets, but never interrupt Auto Run.
-        const amount = tour.fraction + elapsed / 1000 * speedOptions[speedRef.current] * pixelsPerUnit
-        const distance = Math.floor(amount)
-        tour.fraction = amount - distance
-        if (distance > 0) {
-          const destination = Math.min(destinationY, Math.max(y, tour.requestedY) + distance)
+        // Retain subpixel progress independently of rounded or delayed native
+        // scroll acknowledgements, especially on high-refresh-rate displays.
+        tour.position = advanceTour(tour.position, elapsed / 1000, speedRef.current)
+        const destination = tour.position >= routeLength
+          ? destinationY : layout.top + Math.floor(tour.position * pixelsPerUnit)
+        if (destination > tour.requestedY) {
           tour.requestedY = destination
           window.scrollTo({ top: destination, behavior: 'instant' })
         }
