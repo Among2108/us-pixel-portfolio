@@ -1,0 +1,321 @@
+/* One trail. Each chapter uses the space between the HUD and the mascot lane. */
+.game-screen .stage-hud { justify-content: flex-start; gap: 12px; }
+.stage-hud .world-tag, .stage-hud .stage-progress {
+  background: none; padding: 0; color: inherit; box-shadow: none; border: 0;
+}
+.stage-hud .world-tag { text-transform: uppercase; }
+.stage-hud .stage-progress { order: 1; margin-left: auto; }
+.stage-hud .endpoint-return { order: 0; margin-inline: auto; }
+.stage-hud .quick-toggle {
+  order: 2; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  pointer-events: auto; min-height: 34px; padding: 4px 11px;
+  border: 2px solid var(--green); color: var(--green); background: var(--cream);
+  box-shadow: 0 2px var(--green), inset 0 2px #fffef5;
+  font: 800 13px/1.25 var(--sans);
+}
+.quick-toggle svg { width: 15px; height: 15px; }
+.stage-hud .quick-toggle:hover { background: #e0ebda; }
+.world-3 .progress-meter span { background-color: #37594e; }
+.masthead .journey-control svg { width: 20px; height: 20px; }
+.reading-layout { padding-inline: clamp(6px, 2.7cqw, 36px); gap: clamp(16px, 4cqw, 60px); }
+.reading-intro .eyebrow { font: 500 clamp(11px, 1.04cqw, 14px)/1.4 var(--mono); letter-spacing: .08em; }
+.reading-intro .eyebrow i { width: 14px; height: 7px; background: var(--title-accent); flex-shrink: 0; }
+.reading-intro .reading-title {
+  margin-block: clamp(10px, 3.8cqh, 24px); font-size: clamp(17px, 3.18cqw, 46px);
+  line-height: 1.25; letter-spacing: -.055em; overflow-wrap: normal;
+}
+.reading-intro .reading-title:focus { outline: none; }
+.reading-intro .intro-copy { font: 600 clamp(15px,1.52cqw,19px)/1.53 var(--sans); max-width: 42ch; }
+.reading-intro .lead-question { font: 800 clamp(16px,1.75cqw,22px)/1.33 var(--sans); max-width: 35ch; margin-bottom: 9px; }
+.reading-panel { color: var(--green); }
+.reading-panel .story-card { background: var(--card-fill); border: 2px solid; box-shadow: 5px 5px 0 var(--shadow); }
+.reading-panel .detail-button, .dialog-content .detail-button {
+  background: var(--green); border: 1px solid var(--green); color: var(--cream); font: 750 14px/1.3 var(--sans);
+  padding: 8px 15px; min-height: 41px; box-shadow: 0 3px 0 #132d23;
+}
+.reading-panel .detail-button:hover, .dialog-content .detail-button:hover { background: #385c4b; }
+.detail-button:active { translate: 0 2px; }
+.text-action, .contact-actions a, .dialog-content a:not(.detail-button,.screenshot-frame) {
+  display: inline-flex; min-height: 34px; align-items: center; gap: 5px;
+  color: var(--green); text-decoration: underline; text-decoration-thickness: 1px;
+  text-underline-offset: 4px; font: 750 14px/1.3 var(--sans);
+}
+.contact-actions a:hover { text-decoration-thickness: 2px; }
+.text-action, .game-screen .endpoint-return button, .quick-view nav button {
+  border: 2px solid currentColor; padding: 5px 10px; background: var(--cream);
+  font-weight: 750; text-decoration: none; box-shadow: 0 2px currentColor;
+}
+.text-action:hover, .game-screen .endpoint-return button:hover, .quick-view nav button:hover { background: #e0ebda; }
+:is(.text-action, .stage-hud .quick-toggle, .game-screen .endpoint-return button, .quick-view nav button):active {
+  translate: 0 2px; box-shadow: none;
+}
+.game-screen .endpoint-return button { padding: 3px 6px; }
+.game-screen .endpoint-return button:last-child { background: var(--mint); }
+
+/* The opening spread is a signed photograph with a small strip of tape. */
+[data-stop-id=profile] .reading-title, [data-stop-id=contact] .reading-title { font-size: min(5.3cqw, 14cqh); }
+[data-stop-id=profile] .intro-copy { font-size: clamp(17px,1.85cqw,23px); max-width: 32ch; }
+.reading-panel .profile-card {
+  background: none; border: 0; box-shadow: none; display: grid; justify-items: center; align-items: center;
+  gap: clamp(12px, 4cqh, 24px);
+}
+.profile-print, .field-photo {
+  position: relative; padding: 11px; color: var(--green); background-color: var(--cream);
+  border: 2px solid; box-shadow: 5px 5px var(--shadow);
+}
+.profile-print::before, .field-photo::before {
+  content: ''; width: 32%; height: clamp(10px,3.9cqh,23px); top: 0; left: 34%; position: absolute; z-index: 1;
+  background: #eed191e8; transform: translateY(-55%) rotate(-5deg); pointer-events: none;
+  clip-path: polygon(0 0,100% 0,98% 25%,100% 50%,98% 75%,100% 100%,0 100%,2% 75%,0 50%,2% 25%);
+}
+.profile-print { width: clamp(104px,min(26cqw,47cqh),312px); transform: rotate(2.5deg); }
+.profile-print .actual-portrait { width: 100%; aspect-ratio: 3/4; background: var(--card-top); }
+.print-byline { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding-top: 9px; font: 500 clamp(12px,1.35cqw,17px)/1.2 var(--mono); }
+.print-byline svg { color: #48765b; width: 20px; height: 20px; }
+.profile-actions, .media-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; }
+.profile-actions { justify-content: center; }
+.reading-panel .skills-card { border: none; box-shadow: none; background: none; padding: 0; }
+.skill-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; margin-bottom: 15px; }
+.skill-preview section { padding: clamp(6px,2.5cqh,20px) 0; border-top: 1px solid #517462; }
+.skill-preview h3 { font: 800 clamp(14px,1.45cqw,18px)/1.3 var(--sans); margin-bottom: 6px; }
+.skill-preview p { font: 500 clamp(12px,1.2cqw,15px)/1.55 var(--mono); }
+
+/* Tap a store tool to visit its stop. Projects show the real interface first. */
+.reading-panel :is(.project-screen, .store-index) { color: var(--stage-ink); }
+.photo-bar { background: var(--card-top); border-bottom: 1px solid; display: flex; align-items: center; gap: 9px; padding: 9px 14px; font: 500 13px/1.3 var(--mono); }
+.photo-bar span { margin-left: auto; white-space: nowrap; font-size: 12px; }
+.photo-bar svg { width: 18px; height: 18px; flex-shrink: 0; }
+.store-index { padding-bottom: 0; }
+.store-index ol { padding: 2px 16px; }
+.store-index li+li { border-top: 1px solid var(--card-line); }
+.store-index li button, .quick-view section button, .system-jumps button {
+  display: flex; align-items: center; text-align: left; width: 100%; gap: 13px;
+  font: 750 clamp(14px,1.35cqw,18px)/1.25 var(--sans); padding: 6px 3px; min-height: clamp(35px, 10cqh, 60px);
+}
+.store-index li span { font: 500 .85em/1.2 var(--mono); color: var(--title-accent); }
+.store-index li svg, .quick-view section svg, .system-jumps svg { margin-left: auto; width: 17px; height: 17px; flex-shrink: 0; }
+.store-index li button:hover { background: var(--card-top); }
+.store-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 16px; border-top: 1px solid var(--card-line); font: 500 12px/1.4 var(--mono); }
+.store-footer .text-action { color: var(--stage-ink); }
+.reading-panel .screenshot { display: block; }
+.reading-panel .screenshot-frame { border: 0; background: #fdfbf7; width: 100%; aspect-ratio: auto; max-height: none; height: min(64cqh, 29cqw, 365px); }
+.reading-panel .screenshot-frame:focus-visible { outline-offset: -4px; }
+.reading-panel .screenshot-frame:hover { outline: 3px solid var(--shadow); outline-offset: -3px; }
+.media-actions { padding: 10px 14px 12px; border-top: 1px solid var(--card-line); justify-content: space-between; }
+.media-actions .detail-button { background: var(--stage-ink); }
+.world-1 .media-actions .detail-button { box-shadow: 0 2px #211b32; }
+.world-1 .media-actions .detail-button:hover { background: #63497d; }
+
+/* Work memories use a connected timeline and an uncropped print. */
+.field-route { display: flex; width: min(100%,395px); margin-top: clamp(12px,5cqh,30px); }
+.field-route button { flex: 1 0 auto; position: relative; text-align: left; padding: 17px 4px 4px 0; font: 700 clamp(12px,1.16cqw,15px)/1.3 var(--sans); }
+.field-route button::before { content: ''; position: absolute; left: 0; top: 5px; height: 2px; width: 100%; background: #ac825e; }
+.field-route button:last-child { flex: 0 0 auto; }
+.field-route button:last-child::before { content: none; }
+.field-route button::after { content: ''; position: absolute; left: 0; top: 0; width: 12px; height: 12px; border: 2px solid; background: var(--sky); }
+.field-route [aria-current=step]::after { background: var(--stage-ink); box-shadow: 0 0 0 3px var(--card-fill); }
+.field-route button:hover, .field-route [aria-current=step] { text-decoration: underline; text-underline-offset: 4px; }
+.reading-panel .field-photo { max-width: min(100%, 76cqh, 520px); padding: 10px; }
+.field-photo .screenshot-frame { background: #f0e7d8; height: min(68cqh, 35cqw, 390px); }
+.field-photo .media-actions { border: 0; padding: 9px 0 2px; }
+.world-2 .field-photo .detail-button { box-shadow: 0 2px #412c22; }
+
+/* A quiet contact page and a skim-friendly alternative to the tour. */
+.reading-panel .contact-card { display: grid; justify-items: start; padding: clamp(14px,2.4cqw,32px); gap: 9px; }
+.contact-identity { font: 500 clamp(14px,1.45cqw,20px)/1.3 var(--mono); display: flex; gap: 10px; align-items: center; }
+.contact-identity svg { width: 21px; height: 21px; }
+.mail-link { font: 800 clamp(17px,2.05cqw,26px)/1.25 var(--sans); text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.phone-link { font: 650 16px/1.35 var(--sans); }
+.contact-actions { gap: 4px 16px; }
+.resume-downloads { gap: 8px 12px; }
+.resume-downloads .detail-button { gap: 8px; }
+.resume-downloads .detail-button span { opacity: .8; font: 500 10px/1 var(--mono); }
+.contact-card .resume-downloads { width: 100%; border-top: 1px solid var(--card-line); padding-top: 15px; }
+.contact-card .more-contact { display: none; }
+.dialog-content .skill-tags { margin-top: 0; gap: 5px 12px; }
+.dialog-content .skill-tags li, .stack-note { font: 500 13px/1.4 var(--mono); background: transparent; border: 0; padding: 0; color: #385847; }
+.dialog-content .full-skills { gap: 14px; }
+.dialog-content .full-skills section, .build-notes section { padding: 8px 0 0; border: none; border-top: 1px solid #becfc1; }
+.full-skills h3, .build-notes h3 { font: 800 16px/1.35 var(--sans); margin: 0 0 5px; }
+.build-notes { display: grid; gap: 14px; }
+.quick-view { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; }
+.quick-view > div, .quick-view > nav { grid-column: 1 / -1; }
+.quick-view > div:first-child h3 { font-size: 24px; }
+.quick-view nav { display: flex; flex-wrap: wrap; gap: 10px; }
+.quick-view nav button { min-height: 38px; }
+.quick-view section h3 { padding-bottom: 6px; }
+.quick-view section p { font: 500 12px/1.4 var(--mono); margin-bottom: 10px; }
+.quick-view section button, .system-jumps button { font-size: 14px; gap: 8px; padding-inline: 4px; border-top: 1px solid var(--line); min-height: 42px; }
+.quick-view section small { font: 500 11px/1.4 var(--mono); }
+.quick-view section button+h3 { padding-top: 14px; }
+.quick-view section button:hover, .system-jumps button:hover { background: #dfecdd; }
+
+/* Size from the usable stage, after browser chrome and the jump lane. */
+@container reading (max-height: 395px) {
+  .reading-layout { padding-block: 4px 8px; }
+  .reading-intro .reading-title { margin-block: 8px; font-size: min(3.1cqw, 11cqh); }
+  .reading-intro .intro-copy { font-size: 15px; line-height: 1.42; }
+  .reading-intro .lead-question { font-size: 17px; }
+  .photo-bar { padding: 6px 12px; }
+  .media-actions { padding: 7px 10px 9px; }
+  .profile-print { width: min(21cqw, 42cqh); padding: 7px; }
+  .print-byline { font-size: 12px; padding-top: 6px; }
+  .reading-panel .field-photo { max-width: min(100%, 89cqh); }
+  .reading-panel .field-photo .screenshot-frame { height: 65cqh; }
+  .field-route { margin-top: 12px; }
+  .store-index li button { min-height: 33px; font-size: 14px; }
+  .contact-card .resume-downloads { padding-top: 9px; }
+  .reading-panel .contact-card { padding: 12px 16px; gap: 6px; }
+}
+@container reading (min-width: 741px) and (max-height: 300px) {
+  .reading-panel .screenshot-frame { height: min(53cqh, 24cqw); }
+  .reading-panel .detail-button { min-height: 31px; font-size: 12px; padding: 4px 8px; }
+  .print-byline svg { display: none; }
+  .print-byline { font-size: 10px; }
+  .reading-panel .field-photo { max-width: 380px; }
+  .reading-panel .field-photo .screenshot-frame { height: 56cqh; }
+  .skill-preview section { padding-block: 6px; }
+  .skill-preview p { font-size: 12px; line-height: 1.3; }
+  .skill-preview h3 { font-size: 13px; margin: 0; }
+  .reading-intro .intro-copy { font-size: 14px; }
+  .store-index .photo-bar { display: none; }
+  .store-index li button { min-height: 29px; padding-block: 4px; }
+}
+@media (max-width: 760px) {
+  .game-screen .stage-hud { gap: 6px; }
+  .game-screen .stage-hud:has(.endpoint-return) { grid-template-columns: minmax(0,1fr) auto auto; }
+  .stage-hud .endpoint-return { order: 3; justify-self: center; margin: 0; }
+  .stage-hud .quick-toggle { padding: 3px 7px; min-height: 32px; font-size: 12px; gap: 4px; }
+  .stage-hud .world-tag, .stage-hud .stage-progress { font-size: 9px; letter-spacing: .02em; }
+  .stage-hud .tour-status { display: none; }
+  .stage-hud .stage-progress { gap: 4px; }
+  .reading-layout { gap: 15px; padding-inline: 3px; }
+  .reading-intro { width: min(100%,480px); margin-inline: auto; }
+  .reading-intro .reading-title { font-size: min(6.5cqw, 32px); margin-block: 8px; }
+  .reading-intro .eyebrow { font-size: 10px; }
+  .reading-intro .intro-copy { font-size: 15px; line-height: 1.4; max-width: unset; }
+  .reading-intro .lead-question { margin-bottom: 5px; font-size: 17px; }
+  [data-stop-id=profile] .reading-title, [data-stop-id=contact] .reading-title { font-size: min(8cqw,39px); }
+  [data-stop-id=profile] .intro-copy { font-size: 16px; }
+  .reading-panel .profile-card { width: min(100%,435px); display: flex; justify-content: space-evenly; gap: 12px; }
+  .profile-print { width: min(50cqw,32cqh,210px); padding: 7px; }
+  .print-byline { font-size: 12px; padding-top: 6px; }
+  .profile-actions { display: grid; justify-items: start; gap: 5px; }
+  .skill-preview { gap: 0 10px; margin-bottom: 10px; }
+  .skill-preview section { padding-block: 10px; }
+  .skill-preview p { font-size: 12px; line-height: 1.4; }
+  .skill-preview h3 { margin-block: 0 4px; font-size: 14px; }
+  .store-index ol { padding-inline: 10px; }
+  .store-index li button { min-height: 43px; font-size: 14px; gap: 8px; }
+  .photo-bar { font-size: 12px; gap: 6px; padding: 8px 10px; }
+  .photo-bar span { font-size: 11px; }
+  .store-footer { padding: 4px 10px; font-size: 11px; }
+  .reading-panel .screenshot-frame { height: min(44cqh,58cqw,265px); }
+  .media-actions { padding: 8px 10px 10px; }
+  .reading-panel .field-photo { padding: 7px; width: min(100%, 66cqh, 430px); }
+  .reading-panel .field-photo .screenshot-frame { height: min(41cqh,60cqw,285px); }
+  .field-route { margin-top: 12px; }
+  .reading-panel .detail-button, .dialog-content .detail-button { padding: 7px 11px; min-height: 38px; font-size: 13px; }
+  .contact-card .resume-downloads { gap: 7px 9px; padding-top: 10px; }
+  .contact-actions { gap: 5px 11px; }
+  .text-action, .contact-actions a { font-size: 13px; }
+}
+@media (max-width: 540px) {
+  .quick-view { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .dialog-header { gap: 6px; }
+  .dialog-content { padding: 13px; font-size: 14px; }
+  .dialog-header .detail-button { padding-inline: 6px; }
+  .dialog-content .resume-downloads { gap: 7px; }
+}
+@media (max-width: 380px) {
+  .stage-hud .progress-meter, .quick-toggle svg { display: none; }
+  .print-byline svg { display: none; }
+  .game-screen .endpoint-return { font-size: 11px; padding: 0 2px; }
+  .endpoint-return button { padding: 3px 4px; }
+}
+@container reading (max-width: 740px) and (max-height: 495px) {
+  .reading-layout { gap: 11px; padding-block: 2px; }
+  .reading-intro .reading-title { font-size: clamp(17px,5.4cqw,27px); line-height: 1.22; margin: 5px 0; }
+  .reading-intro .intro-copy { font-size: 14px; line-height: 1.34; }
+  .reading-intro .lead-question { display: none; }
+  .profile-print { width: min(45cqw,34cqh); }
+  .print-byline { font-size: 11px; }
+  .print-byline svg { display: none; }
+  .skill-preview section { padding-block: 5px; }
+  .skill-preview h3 { font-size: 13px; margin-bottom: 2px; }
+  .skill-preview p { font-size: 11px; }
+  .photo-bar { padding: 5px 8px; font-size: 11px; }
+  .store-index li button { min-height: 34px; padding: 4px 0; font-size: 13px; }
+  .store-footer { padding: 2px 8px; font-size: 10px; }
+  .reading-panel .screenshot-frame { height: min(45cqh, 52cqw); }
+  .reading-panel .field-photo { width: min(90%, 68cqh); }
+  .reading-panel .field-photo .screenshot-frame { height: min(41cqh, 51cqw); }
+  .media-actions { gap: 6px; padding: 6px 8px 8px; }
+  .reading-panel .detail-button { min-height: 33px; padding: 4px 8px; }
+  .reading-panel .contact-card { gap: 4px; padding: 10px; }
+  .reading-panel .contact-identity, .phone-link { font-size: 14px; }
+  .reading-panel .resume-downloads { padding-top: 7px; }
+}
+@container reading (max-width: 740px) and (max-height: 386px) {
+  .reading-layout { gap: 7px; }
+  .reading-intro .intro-copy { font-size: 13px; }
+  .reading-panel .skills-card .skill-preview { margin-bottom: 4px; }
+  .reading-panel .skills-card .skill-preview section { padding-block: 4px; }
+  .reading-panel .skills-card .skill-preview p { line-height: 1.27; }
+  .reading-panel .skill-preview section:last-child, .store-index .photo-bar, .field-route { display: none; }
+  .reading-panel .skill-preview section:nth-last-child(2) { grid-column: 1 / -1; }
+  .reading-panel .field-photo { width: min(100%, 80cqh); }
+  .reading-panel .field-photo .screenshot-frame, .reading-panel .screenshot-frame { height: 36cqh; }
+  .reading-panel .photo-bar svg { display: none; }
+  .store-index li button { padding-block: 3px; min-height: 30px; }
+  .profile-print { width: min(45cqw, 37cqh); }
+  .print-byline { font-size: 10px; }
+  .reading-panel .contact-identity, [data-stop-id=contact] .reading-intro .intro-copy { display: none; }
+  .reading-panel .contact-actions { gap: 4px 9px; }
+}
+@container reading (max-width: 740px) and (max-height: 310px) {
+  [data-stop-id=skills] .intro-copy, [data-stop-id=tofu-systems] .intro-copy, .reading-panel .skill-preview section:first-child { display: none; }
+  .reading-panel .skill-preview section:nth-last-child(2) { grid-column: auto; }
+  .reading-panel .resume-downloads, .reading-panel .contact-actions { display: none; }
+  .reading-panel .more-contact { display: inline-flex; }
+  .reading-panel .screenshot-frame, .reading-panel .field-photo .screenshot-frame { height: 31cqh; }
+  .reading-panel .detail-button { font-size: 12px; min-height: 30px; }
+  .reading-panel .photo-bar { font-size: 10px; }
+}
+@media (max-height: 455px) and (min-width: 480px) {
+  .game-screen .game-shell { gap: 3px; padding-top: 3px; }
+  .game-screen .stage-hud { display: flex; justify-content: start; gap: 6px; }
+  .game-screen .stage-hud:has(.endpoint-return) { display: flex; justify-content: space-between; }
+  .game-screen .stage-hud:has(.endpoint-return) :is(.stage-progress, .world-tag) { display: none; }
+  .game-screen .reading-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; padding: 0 5px; align-items: center; }
+  .game-screen .masthead-inner { height: auto; min-height: 42px; }
+  .game-screen .site-nav .world-tab { padding-block: 1px; min-height: 30px; }
+  .masthead .journey-controls { --control-size: 32px; }
+}
+@container reading (max-height: 235px) {
+  .reading-panel .skill-preview, .reading-panel .contact-actions, .reading-panel .resume-downloads,
+  .reading-panel .store-index ol, .reading-panel .photo-bar, .reading-intro .intro-copy, .reading-intro .lead-question,
+  .reading-panel .print-byline, .field-route, .contact-identity { display: none; }
+  .reading-panel .more-contact { display: block; }
+  .reading-panel .profile-card { display: flex; justify-content: center; gap: 10px; }
+  .reading-panel .profile-actions { display: grid; gap: 0; }
+  .reading-panel .profile-print { width: clamp(54px,35cqh,90px); padding: 4px; }
+  .reading-panel .screenshot-frame, .reading-panel .field-photo .screenshot-frame { height: max(34px,calc(92cqh - 64px)); }
+  .reading-panel .field-photo { width: 100%; padding: 4px; max-width: 310px; }
+  .reading-panel .media-actions { padding: 3px 8px 5px; }
+  .reading-panel .story-card .detail-button, .reading-panel .text-action { min-height: 28px; font-size: 12px; padding: 3px 6px; }
+  .reading-intro .reading-title { font-size: min(3.6cqw, 14cqh); margin-block: 5px; }
+  .reading-panel .contact-card { padding: 5px 10px; gap: 1px; }
+  .reading-panel .mail-link, .reading-panel .phone-link { font-size: 13px; }
+}
+
+/* Landscape phones can keep the project summary beside the picture. */
+@container reading (min-width: 565px) and (min-height: 134px) and (max-height: 235px) {
+  .reading-layout .reading-intro .intro-copy { display: block; max-width: 45ch; font-size: 13px; line-height: 1.35; }
+  .reading-layout .reading-intro .reading-title { font-size: min(3.3cqw, 11cqh); }
+  .reading-layout .reading-intro .eyebrow { font-size: 10px; }
+}
+@container reading (min-width: 565px) and (min-height: 134px) and (max-height: 158px) {
+  .reading-layout .reading-intro .intro-copy { font-size: 12.5px; line-height: 1.28; }
+  .reading-layout .reading-intro .reading-title { font-size: min(3.3cqw, 12cqh); margin-block: 4px; }
+}

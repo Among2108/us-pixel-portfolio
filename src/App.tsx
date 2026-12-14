@@ -1,14 +1,15 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Artifact, Warp, WorldArt } from './Biomes'
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Warp, WorldArt } from './Biomes'
 import { Dino } from './PixelArt'
-import { beats, code, contact, entries, portals, worlds, profile, skills, training, tofuSystems, portraitImage, resumeFiles, type Entry, type PortfolioImage } from './story'
+import { beats, code, contact, entries, portals, worlds, profile, skills, training, tofuSystems, portraitImage, resumeFiles, type PortfolioImage } from './story'
 import { usePreparedImage, retryImage, markImageUnavailable } from './imageReadiness'
 import { chapterStops, readingStops, routeLength, useJourney, type ReadingStopId } from './useJourney'
 import { useJourneyAudio } from './useJourneyAudio'
-import { sceneryStyle } from './scenery'
+import { bindScenery } from './scenery'
 import resumeUrl from './assets/aslan-resume.txt?url'
 
 const iconPaths = {
+  list: 'M3 4h3v3H3z M9 4h12v3H9z M3 11h3v3H3z M9 11h12v3H9z M3 18h3v3H3z M9 18h12v3H9z',
   dino: 'M14 3h8v2h2v9h-7v5h-2v4h-4v-4H8v4H5v-5H3v-2H1v-5h2v3h4v-2h3V7h2V5h2Z M17 6v2h2V6Z M19 11v1h5v-1Z',
   arrow: 'M12 4h3v3h3v3h3v4h-3v3h-3v3h-3v-4h3v-3H3v-3h12V8h-3Z',
   mouse: 'M8 2h8v2h3v16h-3v2H8v-2H5V4h3ZM8 5v14h8V5ZM11 6h2v5h-2Z',
@@ -29,7 +30,7 @@ const iconPaths = {
 }
 
 const worldIcons = ['star', 'crystal', 'box', 'signal'] as const
-type Detail = 'profile' | 'skills' | 'training' | 'contact' | 'settings' | 'entry' | 'system'
+type Detail = 'quick' | 'profile' | 'skills' | 'training' | 'contact' | 'settings' | 'entry' | 'system'
 type OpenDetail = (kind: Detail, id?: string) => void
 
 function Icon({ name }: { name: keyof typeof iconPaths }) {
@@ -38,10 +39,6 @@ function Icon({ name }: { name: keyof typeof iconPaths }) {
 
 function Tags({ tags }: { tags: readonly string[] }) {
   return <ul className="skill-tags">{tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-}
-
-function CardTop({ title, codeLabel, icon }: { title: string; codeLabel: string; icon: keyof typeof iconPaths }) {
-  return <div className="card-top"><span><Icon name={icon} /> {title}</span><span>{codeLabel}</span></div>
 }
 
 function DetailButton({ onClick, children = 'View details' }: { onClick: () => void; children?: ReactNode }) {
@@ -65,7 +62,7 @@ function Screenshot({ image, expanded = false, open, demoUrl }: { image: Portfol
         : <button type="button" className="screenshot-frame" onClick={open} aria-label={`Open details: ${image.alt}`}>{picture}</button>}
       {status === 'failed' && <button className="media-retry" onClick={() => retryImage(target.src)} aria-label={`Retry image: ${image.alt}`}>Retry image</button>}
     </div>
-    <figcaption><span>{image.caption}</span><a href={image.full.src} target="_blank" rel="noopener noreferrer" aria-label={`View image: ${image.alt} (opens in a new tab)`}>View image</a></figcaption>
+    {expanded && <figcaption><span>{image.caption}</span><a href={image.full.src} target="_blank" rel="noopener noreferrer" aria-label={`View image: ${image.alt} (opens in a new tab)`}>View image</a></figcaption>}
   </figure>
 }
 
@@ -73,107 +70,77 @@ function ProfileCard({ open }: { open: OpenDetail }) {
   const portrait = portraitImage.preview
   const status = usePreparedImage(portrait?.src)
   return <aside className="story-card profile-card" aria-label="Player profile">
-    <CardTop title="PLAYER PROFILE" codeLabel="ID: 01" icon="profile" />
-    <div className="card-body">
-      <div className="profile-main">
-        <div className="portrait actual-portrait">
-          {portrait && status === 'ready'
-            ? <img src={portrait.src} width={portrait.width} height={portrait.height} alt="Portrait of Aslan Promjit." onError={() => markImageUnavailable(portrait.src)} />
-            : <div className="portrait-placeholder"><span>AP</span>{portrait && status === 'failed' && <button className="media-retry" onClick={() => retryImage(portrait.src)}>Retry portrait</button>}</div>}
-        </div>
-        <div><h3>{profile.name}</h3><p className="profile-role">{profile.title}</p><p>{profile.subtitle}</p></div>
+    <div className="profile-print">
+      <div className="actual-portrait">
+        {portrait && status === 'ready'
+          ? <img src={portrait.src} width={portrait.width} height={portrait.height} alt={portraitImage.alt} onError={() => markImageUnavailable(portrait.src)} />
+          : <div className="portrait-placeholder">AP{status === 'failed' && portrait && <button className="media-retry" onClick={() => retryImage(portrait.src)}>Retry portrait</button>}</div>}
       </div>
-      <DetailButton onClick={() => open('profile')} />
+      <div className="print-byline"><b>{profile.name}</b><Icon name="dino" /></div>
+    </div>
+    <div className="profile-actions">
+      <DetailButton onClick={() => open('profile')}>My story</DetailButton>
     </div>
   </aside>
 }
+
+const skillHighlights = skills.filter(group => !['ai', 'service'].includes(group.id))
 
 function SkillsCard({ open }: { open: OpenDetail }) {
   return <aside className="story-card skills-card" aria-label="Skill inventory">
-    <CardTop title="SKILL INVENTORY" codeLabel={`${code(skills.length)} GROUPS`} icon="star" />
-    <div className="card-body">
-      <h3>Technologies I Use and Continue to Learn</h3>
-      <div className="skill-preview">
-        {skills.filter(group => ['Languages', 'Front end', 'Back end', 'AI-assisted development'].includes(group.label)).map(group => <div key={group.id}><strong>{group.label}</strong><Tags tags={group.items} /></div>)}
-      </div>
-      <DetailButton onClick={() => open('skills')}>View all skills</DetailButton>
+    <div className="skill-preview">
+      {skillHighlights.map(group => <section key={group.id}><h3>{group.label}</h3><p>{group.items.join(' · ')}</p></section>)}
     </div>
+    <DetailButton onClick={() => open('skills')}>View all skills</DetailButton>
   </aside>
 }
 
-function WorkplaceProject({ entry, open }: { entry: Entry; open: OpenDetail }) {
-  return <article className="story-card entry-card project-card workplace-project" data-entry-id={entry.id} data-art={entry.art}>
-    <CardTop title="WORKPLACE PROJECT" codeLabel="01/04" icon="crystal" />
-    <div className="card-body">
-      <h3>{entry.name}</h3>
-      <Tags tags={entry.tags} />
-      <p className="entry-copy">{entry.copy}</p>
-      <ol className="app-trail">
-        {tofuSystems.map((app, i) => <li key={app.id}><span>{code(i + 1)}</span>{app.name}</li>)}
-      </ol>
-      <DetailButton onClick={() => open('entry', entry.id)}>View project details</DetailButton>
-    </div>
-  </article>
-}
-
+type Navigate = (id: ReadingStopId) => void
+const historyStops = [
+  { id: 'icare', label: 'iCare' },
+  { id: 'tofu', label: 'Tofu Skincare' },
+  { id: 'training', label: 'Generation' },
+] as const
 const personalProjects = entries.filter(entry => entry.demoUrl)
+const storeProject = entries.find(entry => entry.id === 'tofu-systems')!
 
-function EntryCard({ entry, open, goTo }: { entry: Entry; open: OpenDetail; goTo: (id: ReadingStopId) => void }) {
-  if (entry.id === 'tofu-systems') return <WorkplaceProject entry={entry} open={open} />
-  const isProject = Boolean(entry.demoUrl)
-  const counter = isProject ? `${code(personalProjects.indexOf(entry) + 2)}/04` : `${entry.id === 'icare' ? '01' : '02'}/03`
-  return <article className={`story-card entry-card${isProject ? ' project-card' : ''}`} data-entry-id={entry.id} data-art={entry.art}>
-    <CardTop title={isProject ? 'PERSONAL PROJECT' : 'EXPERIENCE LOG'} codeLabel={counter} icon={isProject ? 'crystal' : 'box'} />
-    <div className="card-body">
-      <div className="entry-heading"><div className="entry-art"><Artifact name={entry.art} /></div><div>
-        <p className="card-kicker">{entry.category}</p><h3>{isProject && entry.demoUrl ? <a className="project-title" href={entry.demoUrl} target="_blank" rel="noopener noreferrer">{entry.name}</a> : entry.name}</h3>
-        {entry.badge && <span className="status-badge">{entry.badge}</span>}
-      </div></div>
-      <p className="entry-copy">{entry.copy}</p>
-      {entry.images?.[0] && <Screenshot image={entry.images[0]} demoUrl={isProject ? entry.demoUrl : undefined} open={() => open('entry', entry.id)} />}
-      <div className="entry-actions">
-        <DetailButton onClick={() => open('entry', entry.id)} />
-        {entry.id === 'tofu' && <button type="button" className="detail-button" onClick={() => goTo('tofu-systems')}>View the 5 apps I built</button>}
-      </div>
+function StoreIndex({ open, goTo }: { open: OpenDetail; goTo: Navigate }) {
+  return <article className="story-card store-index" data-entry-id={storeProject.id}>
+    <div className="photo-bar"><Icon name="box" /> Store tools <span>In use</span></div>
+    <ol>{tofuSystems.map((app, i) => <li key={app.id}>
+      <button onClick={() => goTo(app.id)}><span>{code(i + 1)}</span>{app.name}<Icon name="arrow" /></button>
+    </li>)}</ol>
+    <div className="store-footer"><span>Google Apps Script · Google Sheets</span><button className="text-action" onClick={() => open('entry', storeProject.id)}>Details</button></div>
+  </article>
+}
+
+function ProjectScreen({ name, image, label, status, demo, open }: {
+  name: string; image?: PortfolioImage; label: string; status?: string; demo?: string; open: () => void
+}) {
+  return <article className="story-card project-screen" aria-label={name}>
+    <div className="photo-bar"><Icon name="crystal" />{label}<span>{status}</span></div>
+    {image && <Screenshot image={image} demoUrl={demo} open={open} />}
+    <div className="media-actions">
+      <DetailButton onClick={open}>Behind the build</DetailButton>
+      {demo && <a className="text-action" href={demo} target="_blank" rel="noopener noreferrer">Open demo</a>}
     </div>
   </article>
 }
 
-function SystemCard({ system, open }: { system: typeof tofuSystems[number]; open: OpenDetail }) {
-  const index = tofuSystems.indexOf(system)
-  return <article className="story-card system-card" data-parent-id={system.parentId}>
-    <CardTop title="TOFU SKINCARE" codeLabel={`${index + 1} OF 5`} icon="crystal" />
-    <div className="card-body">
-      <p className="card-kicker system-parent">Built by Aslan Promjit</p>
-      <h3>{system.name}</h3>
-      <span className="status-badge">{system.badge}</span>
-      <p className="entry-copy">{system.summary}</p>
-      {system.images[0] && <Screenshot image={system.images[0]} open={() => open('system', system.id)} />}
-      <DetailButton onClick={() => open('system', system.id)} />
+function FieldPhoto({ image, id, open, goTo }: { image?: PortfolioImage; id: string; open: () => void; goTo: Navigate }) {
+  return <article className="story-card field-photo">
+    {image && <Screenshot image={image} open={open} />}
+    <div className="media-actions">
+      <DetailButton onClick={open}>{id === 'training' ? 'Bootcamp details' : 'Role details'}</DetailButton>
+      {id === 'tofu' && <button className="text-action" onClick={() => goTo('tofu-systems')}>See my 5 apps</button>}
     </div>
   </article>
 }
 
-function TrainingCard({ open }: { open: OpenDetail }) {
-  return <article className="story-card training-card">
-    <CardTop title="TRAINING LOG" codeLabel="03/03" icon="star" />
-    <div className="card-body">
-      <p className="card-kicker">Training</p>
-      <h3>{training.name}</h3>
-      <p className="entry-copy">{training.copy}</p>
-      {training.images?.[0] && <Screenshot image={training.images[0]} open={() => open('training')} />}
-      <DetailButton onClick={() => open('training')} />
-    </div>
-  </article>
-}
-
-function ResumeDownloads({ expanded = false }: { expanded?: boolean }) {
+function ResumeDownloads() {
   return <div className="resume-downloads">
-    {resumeFiles.map(file => file.src
-      ? <a key={file.id} className="detail-button" href={file.src} download={file.expectedFilename}>{file.label}</a>
-      : expanded && <span key={file.id} className="unavailable-download">{file.label} · Unavailable</span>)}
-    {!expanded && resumeFiles.some(file => !file.src) && <p className="download-note">Résumé PDFs not yet supplied.</p>}
-    <a className="detail-button summary-download" href={resumeUrl} download="aslan-resume.txt">Download Portfolio Summary</a>
+    {resumeFiles.map(file => file.src && <a key={file.id} className="detail-button" href={file.src} download={file.expectedFilename}>{file.label} <span>PDF</span></a>)}
+    <a className="text-action summary-download" href={resumeUrl} download="aslan-resume.txt">Summary · TXT</a>
   </div>
 }
 
@@ -183,44 +150,80 @@ function ContactLinks() {
   </div>
 }
 
-function ContactCard({ goTo, open }: { goTo: (id: ReadingStopId) => void; open: OpenDetail }) {
+function ContactInfo() {
+  return <>
+    <a className="mail-link" href={`mailto:${contact.email}`}>{contact.email}</a>
+    <a className="phone-link" href={contact.phoneHref}>{contact.phone}</a>
+    <ContactLinks />
+    <ResumeDownloads />
+  </>
+}
+
+function ContactCard({ open }: { open: OpenDetail }) {
   return <aside className="story-card contact-card" aria-label="Contact details">
-    <CardTop title="SIGNAL TERMINAL" codeLabel="ONLINE" icon="signal" />
-    <div className="card-body">
-      <dl className="contact-list">
-        <div><dt>Email</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>
-        <div><dt>Phone</dt><dd><a href={contact.phoneHref}>{contact.phone}</a></dd></div>
-      </dl>
-      <ContactLinks />
-      <ResumeDownloads />
-      <div className="contact-fallback"><button onClick={() => goTo(chapterStops[1])}>Projects</button><button onClick={() => goTo(chapterStops[2])}>Work</button><button onClick={() => open('contact')}>View contact details</button></div>
-    </div>
+    <div className="contact-identity"><Icon name="signal" /> Aslan Promjit</div>
+    <ContactInfo />
+    <button className="text-action more-contact" onClick={() => open('contact')}>Links & résumés</button>
   </aside>
 }
 
-function StoryScene({ stop, open, goTo, covered }: {
-  stop: typeof readingStops[number]; open: OpenDetail; goTo: (id: ReadingStopId) => void; covered: boolean
+const StoryScene = memo(function StoryScene({ stop, open, goTo, covered }: {
+  stop: typeof readingStops[number]; open: OpenDetail; goTo: Navigate; covered: boolean
 }) {
   const beat = beats[stop.beatIndex]
   const entry = entries.find(item => item.id === stop.id)
   const system = tofuSystems.find(item => item.id === stop.id)
   const [line, accent] = beat.title.split('|')
-  const intro = system?.problem ?? (stop.id === 'skills' ? 'I build practical web applications and keep learning through hands-on projects.' : beat.copy)
-  return <section className={`story-scene reading-layout scene-${stop.beatIndex}`} data-stop-id={stop.id} inert={covered} aria-labelledby="reading-title">
+  const photo = stop.id === 'training' ? training : entry
+  const label = system ? `TOFU SKINCARE  /  ${code(tofuSystems.indexOf(system) + 1)} OF 05` : beat.label
+  const question = system?.problem ?? (entry?.demoUrl ? beat.copy : '')
+  const copy = system?.summary ?? (entry?.demoUrl || stop.world === 2 ? photo?.copy : beat.copy)
+  const showEntry = () => open('entry', stop.id)
+  return <section className="story-scene reading-layout" data-stop-id={stop.id} inert={covered} aria-labelledby="reading-title">
     <div className="reading-intro">
-      <p className="eyebrow"><i /> {system ? 'TOFU SKINCARE / APPS I BUILT' : beat.label}</p>
-      <h2 id="reading-title" className="reading-title">{line}{accent && <><br /><span>{accent}</span></>}</h2>
-      {intro && <p className="intro-copy">{intro}</p>}
-      {(system || stop.id === 'training') && <p className="intro-copy compact-summary">{system?.summary ?? training.copy}</p>}
+      <p className="eyebrow"><i />{label}</p>
+      <h2 id="reading-title" className="reading-title" tabIndex={-1}>{line}{accent && <><br /><span>{accent}</span></>}</h2>
+      {question && <p className="lead-question">{question}</p>}
+      {copy && <p className="intro-copy">{copy}</p>}
+      {stop.world === 2 && <nav className="field-route" aria-label="Work and training">
+        {historyStops.map(item => <button key={item.id} aria-current={item.id === stop.id ? 'step' : undefined} onClick={() => goTo(item.id)}>{item.label}</button>)}
+      </nav>}
     </div>
     <div className="reading-panel">
-      {stop.id === 'profile' ? <ProfileCard open={open} /> : stop.id === 'skills' ? <SkillsCard open={open} />
-        : stop.id === 'contact' ? <ContactCard goTo={goTo} open={open} />
-        : system ? <SystemCard system={system} open={open} />
-        : stop.id === 'training' ? <TrainingCard open={open} />
-        : entry ? <EntryCard entry={entry} open={open} goTo={goTo} /> : null}
+      {stop.id === 'profile' ? <ProfileCard open={open} />
+        : stop.id === 'skills' ? <SkillsCard open={open} />
+        : stop.id === 'contact' ? <ContactCard open={open} />
+        : stop.id === 'tofu-systems' ? <StoreIndex open={open} goTo={goTo} />
+        : system ? <ProjectScreen name={system.name} label="Built by Aslan Promjit" image={system.images[0]} status={system.badge} open={() => open('system', system.id)} />
+        : entry?.demoUrl ? <ProjectScreen name={entry.name} label={entry.category} image={entry.images?.[0]} status={entry.badge} demo={entry.demoUrl} open={showEntry} />
+        : <FieldPhoto id={stop.id} image={photo?.images?.[0]} open={stop.id === 'training' ? () => open('training') : showEntry} goTo={goTo} />}
     </div>
   </section>
+})
+
+function QuickView({ jump }: { jump: Navigate }) {
+  return <div className="quick-view">
+    <div><h3>{profile.name}</h3><p>{profile.title}</p><a href={`mailto:${contact.email}`}>{contact.email}</a></div>
+    <ResumeDownloads />
+    <section>
+      <h3>Tools I built for Tofu Skincare</h3>
+      <p>Google Apps Script · Google Sheets</p>
+      {tofuSystems.map(tool => <button key={tool.id} onClick={() => jump(tool.id)}>{tool.name}<Icon name="arrow" /></button>)}
+    </section>
+    <section>
+      <h3>Web projects</h3>
+      {personalProjects.map(item => <button key={item.id} onClick={() => jump(item.id)}>{item.name}<small>{item.badge}</small><Icon name="arrow" /></button>)}
+      <h3>Work &amp; training</h3>
+      {historyStops.map(item => <button key={item.id} onClick={() => jump(item.id)}>{item.label}<Icon name="arrow" /></button>)}
+    </section>
+    <nav aria-label="Shortcuts"><button onClick={() => jump('profile')}>About</button><button onClick={() => jump('skills')}>Skills</button><button onClick={() => jump('contact')}>Contact</button></nav>
+  </div>
+}
+
+function BuildNotes({ notes }: { notes: readonly { heading: string; body: string }[] }) {
+  return <div className="build-notes">{notes.map(note =>
+    <section key={note.heading}><h3>{note.heading}</h3><p>{note.body}</p></section>
+  )}</div>
 }
 
 function Modal({ title, close, motion, children }: { title: string; close: () => void; motion: boolean; children: ReactNode }) {
@@ -339,8 +342,7 @@ function StartSign({ offset, playing }: { offset: number; playing: boolean }) {
 
 export default function App() {
   const track = useRef<HTMLElement>(null)
-  const swipeStart = useRef<number | null>(null)
-  const [snapSwipe, setSnapSwipe] = useState(false)
+  const paintScenery = useRef<ReturnType<typeof bindScenery> | null>(null)
   const screen = useRef<HTMLDivElement>(null)
   const focusStartAfterReplay = useRef(false)
   const replayButton = useRef<HTMLButtonElement>(null)
@@ -355,11 +357,11 @@ export default function App() {
   const returnPending = !reduced && (replayState === 'counting' || replayState === 'waiting')
   const canPause = playing || (ended && (replayAuto || returnPending))
   const playbackLabel = canPause ? 'Pause Auto Run' : 'Play Auto Run'
-  const open: OpenDetail = (kind, id) => {
+  const open = useCallback<OpenDetail>((kind, id) => {
     pauseForInteraction()
     window.scrollTo({ top: window.scrollY, behavior: 'instant' })
     setDetail({ kind, id })
-  }
+  }, [pauseForInteraction])
   const close = useCallback(() => setDetail(null), [])
   useEffect(() => {
     if (focusStartAfterReplay.current && !returning && stop.id === 'profile') {
@@ -368,41 +370,88 @@ export default function App() {
     }
   }, [returning, stop.id])
   const jump = portal === 0 ? Math.sin(phase * Math.PI) : portal > 0 ? Math.sin(phase * Math.PI) * .32 : 0
+  // Only the visible rails move. Scroll frames must not invalidate inherited
+  // styles on the navigation, story, photos, or hundreds of SVG descendants.
+  const { sceneryTileWidth, sceneryDistance, sceneryLandmarkDistance } = journey
+  useLayoutEffect(() => {
+    if (!screen.current) return
+    paintScenery.current = bindScenery(screen.current, sceneryTileWidth)
+    return () => { paintScenery.current = null }
+  }, [chapter, sceneryTileWidth])
+  useLayoutEffect(() => {
+    paintScenery.current?.(sceneryDistance, sceneryLandmarkDistance, reduced)
+  }, [chapter, sceneryTileWidth, sceneryDistance, sceneryLandmarkDistance, reduced])
   const style = {
-    ...sceneryStyle(journey.sceneryDistance, journey.sceneryTileWidth, journey.sceneryLandmarkDistance, reduced),
+    '--soil': chapter.soil,
+    '--scenery-tile-width': `${sceneryTileWidth}px`,
     '--jump': reduced ? 0 : jump, '--facing': direction,
   } as CSSProperties
-  const prop = entries.find(entry => entry.id === stop.id)?.art ?? 'package'
+  const prop = chapter.themeIndex === 2 ? entries.find(entry => entry.id === stop.id)?.art ?? 'package' : 'package'
   const detailEntry = detail?.kind === 'entry' ? entries.find(entry => entry.id === detail.id) : undefined
   const detailSystem = detail?.kind === 'system' ? tofuSystems.find(system => system.id === detail.id) : undefined
   let modalTitle = '', modalContent: ReactNode = null
 
-  if (detail?.kind === 'profile') {
+  const shortcut = useRef<ReadingStopId | null>(null)
+  const jumpTo = (id: ReadingStopId) => {
+    shortcut.current = id
+    close()
+  }
+  useEffect(() => {
+    if (detail || !shortcut.current) return
+    const destination = shortcut.current
+    if (stop.id !== destination) {
+      goTo(destination, true)
+      return
+    }
+    shortcut.current = null
+    screen.current?.querySelector<HTMLElement>('#reading-title')?.focus({ preventScroll: true })
+  }, [detail, stop.id, goTo])
+
+  if (detail?.kind === 'quick') {
+    modalTitle = 'Quick view'
+    modalContent = <QuickView jump={jumpTo} />
+  } else if (detail?.kind === 'profile') {
     modalTitle = profile.name
-    modalContent = <><p className="dialog-role">{profile.title}</p><p>{profile.subtitle}</p><p>{profile.intro}</p>{profile.detail.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</>
+    modalContent = <><p className="dialog-role">{profile.title}</p>{profile.detail.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+      <button className="detail-button" onClick={() => jumpTo('tofu-systems')}>Explore my store tools</button></>
   } else if (detail?.kind === 'skills') {
-    modalTitle = 'Technologies I Use and Continue to Learn'
-    modalContent = <><div className="full-skills">{skills.map(group => <section key={group.id}><h3>{group.label}</h3><Tags tags={group.items} /></section>)}</div><p>{profile.aiDescription}</p></>
+    modalTitle = 'Skills & workflow'
+    modalContent = <div className="full-skills">{skills.map(group => <section key={group.id}><h3>{group.label}</h3><p>{group.items.join(' · ')}</p></section>)}</div>
   } else if (detailEntry) {
     modalTitle = detailEntry.name
-    modalContent = <><p className="dialog-role">{detailEntry.category}</p>{detailEntry.badge && <span className="status-badge">{detailEntry.badge}</span>}{detailEntry.id !== 'tofu-systems' && <p>{detailEntry.copy}</p>}{detailEntry.detail.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-      {detailEntry.id === 'tofu-systems' ? <ul className="system-list">{tofuSystems.map(system => <li key={system.id}>{system.name}</li>)}</ul> : <><h3>{detailEntry.demoUrl ? 'Technologies' : 'Experience areas'}</h3><Tags tags={detailEntry.tags} /></>}
-      {detailEntry.demoUrl && <a href={detailEntry.demoUrl} target="_blank" rel="noopener noreferrer">Visit {detailEntry.name}</a>}
-      <ImageGallery images={detailEntry.images} demoUrl={detailEntry.demoUrl} /></>
+    modalContent = <>
+      <p className="dialog-role">{[detailEntry.category, detailEntry.badge].filter(Boolean).join(' · ')}</p>
+      {detailEntry.id === 'tofu-systems' ? <>
+        <p>{detailEntry.detail[0]}</p><Tags tags={detailEntry.tags} />
+        <div className="system-jumps">{tofuSystems.map(tool => <button key={tool.id} onClick={() => jumpTo(tool.id)}>{tool.name}<Icon name="arrow" /></button>)}</div>
+      </> : detailEntry.demoUrl ? <>
+        <BuildNotes notes={[
+          { heading: detailEntry.id === 'maipaws' ? 'How we built it' : 'How it works', body: detailEntry.detail[0] },
+          { heading: detailEntry.id === 'deck-forge' ? 'What I’m testing' : 'Who can do what', body: detailEntry.detail[1] },
+        ]} />
+        <Tags tags={detailEntry.tags} />
+        <a href={detailEntry.demoUrl} target="_blank" rel="noopener noreferrer">Open {detailEntry.name} demo</a>
+      </> : <>
+        <p>{detailEntry.copy}</p>{detailEntry.detail.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+        {detailEntry.id === 'tofu' && <button className="detail-button" onClick={() => jumpTo('tofu-systems')}>See my 5 apps</button>}
+      </>}
+      <ImageGallery images={detailEntry.images} demoUrl={detailEntry.demoUrl} />
+    </>
   } else if (detailSystem) {
     modalTitle = detailSystem.name
-    modalContent = <><p className="dialog-role">Tofu Skincare / Built by Aslan Promjit · {tofuSystems.indexOf(detailSystem) + 1} of 5</p>
-      <Tags tags={['Google Apps Script', 'Google Sheets']} />
-      <h3>The problem</h3><p>{detailSystem.problem}</p>
-      <h3>What I built</h3><p>{detailSystem.summary}</p>
-      <h3>{detailSystem.id === 'gift' ? 'Result' : 'How staff use it'}</h3>
-      {detailSystem.detail.map(paragraph => <p key={paragraph}>{paragraph}</p>)}<ImageGallery images={detailSystem.images} /></>
+    modalContent = <><p className="dialog-role">Tofu Skincare · Built by Aslan Promjit</p>
+      <BuildNotes notes={[
+        { heading: detailSystem.problem, body: detailSystem.summary },
+        { heading: detailSystem.id === 'gift' ? 'What changed' : 'At the counter', body: detailSystem.detail[0] },
+        ...('improvement' in detailSystem && detailSystem.improvement ? [{ heading: 'What I’d change for a second iPad', body: detailSystem.improvement }] : []),
+      ]} />
+      <p className="stack-note">Google Apps Script · Google Sheets</p><ImageGallery images={detailSystem.images} /></>
   } else if (detail?.kind === 'training') {
     modalTitle = training.name
-    modalContent = <><p className="dialog-role">Training</p><p>{training.copy}</p>{training.detail.map(paragraph => <p key={paragraph}>{paragraph}</p>)}<ImageGallery images={training.images} /></>
+    modalContent = <><p>{training.copy}</p>{training.detail.map(paragraph => <p key={paragraph}>{paragraph}</p>)}<ImageGallery images={training.images} /></>
   } else if (detail?.kind === 'contact') {
     modalTitle = contact.title
-    modalContent = <><p>{contact.body}</p><p><a href={`mailto:${contact.email}`}>{contact.email}</a></p><p><a href={contact.phoneHref}>{contact.phone}</a></p><ContactLinks /><h3>Downloads</h3><ResumeDownloads expanded /></>
+    modalContent = <ContactInfo />
   } else if (detail?.kind === 'settings') {
     modalTitle = 'Tour settings'
     modalContent = <><fieldset className="speed-options"><legend>Auto Run speed</legend>{(['Slow', 'Normal', 'Fast'] as const).map(value => <label key={value}><input type="radio" name="tour-speed" checked={speed === value} onChange={() => setSpeed(value)} /> {value}</label>)}</fieldset>
@@ -415,25 +464,7 @@ export default function App() {
   }
 
   return (
-    <main className="scroll-track" ref={track} style={{ '--route-size': routeLength } as CSSProperties}
-      data-snap={snapSwipe && !playing && !returning && !detail ? '' : undefined}
-      onClickCapture={() => setSnapSwipe(false)}
-      onKeyDownCapture={() => setSnapSwipe(false)}
-      onTouchStart={event => {
-        // Keep short reading adjustments and pauses exactly where the reader left them.
-        swipeStart.current = event.touches.length === 1 && !detail ? event.touches[0].clientY : null
-        setSnapSwipe(false)
-      }}
-      onTouchMove={event => {
-        if (swipeStart.current !== null && event.touches.length === 1 &&
-            Math.abs(event.touches[0].clientY - swipeStart.current) > 115) {
-          swipeStart.current = null
-          setSnapSwipe(true)
-        }
-      }}>
-      <div className="reading-anchors" aria-hidden="true">
-        {readingStops.map(item => <i key={item.id} style={{ '--at': item.at } as CSSProperties} />)}
-      </div>
+    <main className="scroll-track" ref={track} style={{ '--route-size': routeLength } as CSSProperties}>
       <h1 className="sr-only">Aslan Promjit — Junior Full-Stack Developer</h1>
       <p className="sr-only">Scroll, use the arrow keys, or press Previous stop and Next stop to follow all {readingStops.length} stops. The world tabs jump to each chapter.</p>
       <div className={`game-screen stage world-${chapter.themeIndex}${!motion || reduced ? ' motion-off' : ''}${reduced ? ' reduced-motion' : ''}`} ref={screen} style={style}>
@@ -461,10 +492,11 @@ export default function App() {
             </div>
             {sound.error && <p className="sound-feedback" role="status">{sound.error}</p>}
           </header>
-          <Dino running={!reduced && running} unicorn={chapter.themeIndex === 1} world={chapter.themeIndex} greeting={stop.id === 'profile'} motion={motion && !reduced} interactive={portal < 0 && !returning && detail === null} onJump={sound.jump} />
+          <Dino running={!reduced && running} unicorn={chapter.themeIndex === 1} stopId={stop.id} motion={motion && !reduced} interactive={portal < 0 && !returning && detail === null} onJump={sound.jump} />
           <div className="game-shell frame-width" inert={returning}>
             <div className="stage-hud">
               <span className="world-tag"><Icon name={portal >= 0 ? 'star' : worldIcons[chapter.themeIndex]} /> {portal >= 0 && !reduced ? portals[portal].name : <>WORLD {code(world + 1)} <b>/</b> {chapter.theme}</>}</span>
+              <button className="quick-toggle" aria-haspopup="dialog" onClick={() => open('quick')}><Icon name="list" />Quick view</button>
               <div className="stage-progress">
                 <span className="reading-count" aria-label={`Stop ${stopIndex + 1} of ${readingStops.length}`}>{code(stopIndex + 1)}/{readingStops.length}</span>
                 <div className="progress-meter" role="progressbar" aria-label="Story progress" aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${progress * 100}%` }} /></div>

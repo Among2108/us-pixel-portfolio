@@ -1,29 +1,37 @@
-import type { CSSProperties } from 'react'
-
 export const minimumSceneryTileWidth = 750
+export const groundRepeat = 192
 
-const positiveModulo = (distance: number, period: number) =>
-  ((distance % period) + period) % period
+// Mirror pairs of landscape tiles share an exact edge. The ground art has
+// its own short, seamless period and scrolls at the full travel speed.
+export const railOffset = (travel: number, period: number) =>
+  -(((travel % period) + period) % period)
 
-// Travel is measured in real CSS pixels, independently of the narrative scene
-// coordinates. Every second tile is horizontally reflected so both joins are
-// identical, including silhouettes that were not originally drawn to tile.
-export function sceneryStyle(distance: number, tileWidth: number, landmarkDistance: number, reduced: boolean) {
-  const travel = reduced ? 0 : distance
-  const landmark = reduced ? 0 : landmarkDistance
+export function bindScenery(screen: HTMLElement, tileWidth: number) {
   const period = Math.max(minimumSceneryTileWidth, tileWidth) * 2
-  const shift = (factor: number) => `${-positiveModulo(travel * factor, period)}px`
-  return {
-    '--scenery-tile-width': `${Math.max(minimumSceneryTileWidth, tileWidth)}px`,
-    '--travel-x': `${-travel}px`,
-    '--landmark-x': `${-landmark}px`,
-    '--cloud-shift': shift(.15),
-    '--far-shift': shift(.24),
-    '--near-shift': shift(.38),
-    '--woods-shift': shift(.66),
-    '--grass-shift': shift(1),
-    '--distant-shift': shift(.27),
-    '--foreground-shift': shift(.67),
-    '--particle-shift': shift(.041),
-  } as CSSProperties
+  const rails: Array<{ node: HTMLElement | SVGElement; speed: number; repeat: number }> = []
+  const attach = (selector: string, speed: number, repeat = period) => {
+    const node = screen.querySelector<HTMLElement | SVGElement>(selector)
+    if (node) rails.push({ node, speed, repeat })
+    return node
+  }
+  attach('.cloud-strip', .15)
+  attach('.far-strip', .24)
+  attach('.near-strip', .38)
+  attach('.woods-strip', .66)
+  attach('.grass-strip', 1)
+  attach('.biome-rail.distant', .27)
+  attach('.biome-rail.foreground', .67)
+  attach('.particle-strip', .041)
+  attach('.ground-track', 1, groundRepeat)?.style.setProperty('--repeat-width', groundRepeat + 'px')
+  // Single landmarks follow their chapter rather than wrapping with rails.
+  attach('.sun', .09, 0)
+  attach('.rainbow-arc', .1, 0)
+  attach('.signal-tower', .55, 0)
+
+  return (distance: number, landmarkDistance: number, reduced: boolean) => {
+    for (const { node, speed, repeat } of rails) {
+      const x = repeat ? railOffset(distance * speed, repeat) : -landmarkDistance * speed
+      node.style.transform = reduced ? 'none' : `translate3d(${x}px,0,0)`
+    }
+  }
 }

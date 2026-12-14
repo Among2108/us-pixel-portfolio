@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import type { ReadingStopId } from './useJourney'
 import './characterGestures.css'
 
 // Trace the ridgelines on a grid so even the distant silhouettes have pixel steps.
@@ -131,59 +132,68 @@ export const Landscape = memo(function Landscape({ tileCount = 4 }: { tileCount?
 
 type MascotGesture = 'idle' | 'greeting' | 'wave' | 'wink' | 'hop' | 'curious' | 'activation'
 
-const friendlyLines = ['Hi!', 'How are you?', "Let's go!", 'Nice to see you!', 'Enjoy the view!', 'Take your time.']
-const worldLines = [
-  ['Hello, stargazer!', 'To the stars!', 'Ready to explore?'],
-  ['Rainbow time!', 'A little magic!', 'Follow the rainbow!'],
-  ["Let's build!", 'Made with care!', 'Got an idea?'],
-  ['Say hello!', 'Thanks for visiting!', 'See you again!'],
-]
+const stopLines: Record<ReadingStopId, { arrival: string; tap: string }> = {
+  profile: { arrival: 'Hi!', tap: "Let's go!" },
+  skills: { arrival: 'Still learning!', tap: 'Try TypeScript?' },
+  'tofu-systems': { arrival: 'One shared iPad.', tap: 'Five store tools!' },
+  gift: { arrival: 'One gift per receipt!', tap: 'Already claimed?' },
+  delivery: { arrival: 'Where’s my order?', tap: 'Check the photo!' },
+  lostfound: { arrival: 'Lost your keys?', tap: 'Are these yours?' },
+  lostcash: { arrival: 'Notes or coins?', tap: 'Let’s count!' },
+  tour: { arrival: 'The bus is here!', tap: 'How many guests?' },
+  'pick-us': { arrival: 'From Thailand!', tap: 'Need a quote?' },
+  'deck-forge': { arrival: 'Game night?', tap: 'Table for four?' },
+  maipaws: { arrival: 'Cats or dogs?', tap: 'Fish count too!' },
+  icare: { arrival: 'Frozen screen?', tap: 'Tried a restart?' },
+  tofu: { arrival: 'I worked here!', tap: 'Busy day!' },
+  training: { arrival: 'My classmates!', tap: 'Let’s code!' },
+  contact: { arrival: 'Thanks for visiting!', tap: 'Say hello!' },
+}
 
 export const Dino = memo(function Dino({
   running,
   unicorn,
-  greeting = false,
+  stopId = 'profile',
   motion = true,
   interactive = true,
-  world = 0,
   onJump,
 }: {
   running: boolean
   unicorn: boolean
-  greeting?: boolean
+  stopId?: ReadingStopId
   motion?: boolean
   interactive?: boolean
-  world?: number
   onJump?: () => void
 }) {
   const [gesture, setGesture] = useState<MascotGesture>('idle')
-  const [speech, setSpeech] = useState<{ line: string; id: number } | null>(null)
+  const [speech, setSpeech] = useState<{ stopId: ReadingStopId; line: string; id: number } | null>(null)
   const [visible, setVisible] = useState(() => typeof document === 'undefined' || !document.hidden)
-  const greeted = useRef(false)
+  const spokenStop = useRef<ReadingStopId | null>(null)
   const currentGesture = useRef<MascotGesture>('idle')
   const previousGesture = useRef<MascotGesture>('idle')
-  const previousLine = useRef('')
   const speechId = useRef(0)
-  const latest = useRef({ running, world, onJump })
-  latest.current = { running, world, onJump }
+  const latest = useRef({ running, onJump })
+  latest.current = { running, onJump }
   const gesturesEnabled = motion && interactive && visible
+  const speaking = gesturesEnabled && speech?.stopId === stopId
 
   const performGesture = useCallback((next: MascotGesture) => {
-    if (!gesturesEnabled || currentGesture.current !== 'idle') return
+    if (!gesturesEnabled) return
+    // A tap can interrupt a wink or wave, but never double-trigger a jump.
+    if (next === 'activation') {
+      if (currentGesture.current === 'activation' || currentGesture.current === 'hop') return
+    } else if (currentGesture.current !== 'idle') return
     currentGesture.current = next
     previousGesture.current = next
     setGesture(next)
     if (next === 'hop' || next === 'activation') latest.current.onJump?.()
   }, [gesturesEnabled])
 
-  const saySomething = useCallback((line?: string) => {
+  const speak = useCallback((cue: 'arrival' | 'tap') => {
     if (!gesturesEnabled) return
-    const options = [...friendlyLines, ...(worldLines[latest.current.world] ?? [])]
-      .filter(value => value !== previousLine.current)
-    const next = line ?? options[Math.floor(Math.random() * options.length)]
-    previousLine.current = next
-    setSpeech({ line: next, id: ++speechId.current })
-  }, [gesturesEnabled])
+    spokenStop.current = stopId
+    setSpeech({ stopId, line: stopLines[stopId][cue], id: ++speechId.current })
+  }, [gesturesEnabled, stopId])
 
   useEffect(() => {
     const update = () => setVisible(!document.hidden)
@@ -192,44 +202,36 @@ export const Dino = memo(function Dino({
   }, [])
 
   useEffect(() => {
-    if (!greeting || !gesturesEnabled || greeted.current) return
+    // Let fast swipes pass silently. Opening details or returning to the tab
+    // must not replay a line on the same stop.
+    setSpeech(null)
+    if (!gesturesEnabled || spokenStop.current === stopId) return
     const timer = window.setTimeout(() => {
-      greeted.current = true
-      performGesture('greeting')
-      saySomething('Hi!')
-    }, 450)
+      if (spokenStop.current === stopId) return
+      if (stopId === 'profile') performGesture('greeting')
+      speak('arrival')
+    }, stopId === 'profile' ? 450 : 700)
     return () => window.clearTimeout(timer)
-  }, [greeting, gesturesEnabled, performGesture, saySomething])
+  }, [stopId, gesturesEnabled, performGesture, speak])
 
   useEffect(() => {
     if (!gesturesEnabled) {
       currentGesture.current = 'idle'
       setGesture('idle')
-      setSpeech(null)
       return
     }
     let gestureTimer: number
-    let speechTimer: number
     const act = () => {
       const options: MascotGesture[] = latest.current.running
         ? ['wave', 'wink', 'hop']
         : ['curious', 'wave', 'hop', 'wink']
       const choices = options.filter(value => value !== previousGesture.current)
       performGesture(choices[Math.floor(Math.random() * choices.length)])
-      gestureTimer = window.setTimeout(act, 3200 + Math.random() * 2200)
+      gestureTimer = window.setTimeout(act, 5000 + Math.random() * 3000)
     }
-    const chat = () => {
-      saySomething()
-      performGesture('wave')
-      speechTimer = window.setTimeout(chat, 6500 + Math.random() * 3000)
-    }
-    gestureTimer = window.setTimeout(act, 2700)
-    speechTimer = window.setTimeout(chat, 6500 + Math.random() * 1500)
-    return () => {
-      window.clearTimeout(gestureTimer)
-      window.clearTimeout(speechTimer)
-    }
-  }, [gesturesEnabled, performGesture, saySomething])
+    gestureTimer = window.setTimeout(act, 4200)
+    return () => window.clearTimeout(gestureTimer)
+  }, [gesturesEnabled, performGesture])
 
   useEffect(() => {
     if (gesture === 'idle' || !gesturesEnabled) return
@@ -255,14 +257,18 @@ export const Dino = memo(function Dino({
       data-auto-gesture
       data-gesture={gesturesEnabled ? gesture : 'idle'}
       data-gesture-enabled={gesturesEnabled}
-      data-speaking={gesturesEnabled && speech !== null}
+      data-speaking={speaking}
       aria-label={gesturesEnabled ? `${characterLabel}. Say hello and jump.` : characterLabel}
       disabled={!gesturesEnabled}
-      onClick={() => { saySomething(); performGesture('activation') }}
+      onClick={() => {
+        if (currentGesture.current === 'activation') return
+        speak('tap')
+        performGesture('activation')
+      }}
     >
       <span className="dino-shadow" aria-hidden="true" />
       <span className="dino-gesture-frame">
-      {gesturesEnabled && speech && <span className="dino-hello" key={speech.id} aria-hidden="true">{speech.line}</span>}
+      {speaking && <span className="dino-hello" key={speech.id} aria-hidden="true">{speech.line}</span>}
       <svg className="dino-sprite" viewBox="0 0 44 34" shapeRendering="crispEdges" aria-hidden="true">
         <g className="dino-tail">
           <path fill="#203a31" d="M1 15h2v5h3v3h4v1h8v7h-7v-1H7v-2H4v-3H2v-4H1Z" />

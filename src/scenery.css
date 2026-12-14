@@ -11,32 +11,25 @@
   transform: scaleX(-1);
 }
 
-.world-art .cloud-strip { transform: translateX(var(--cloud-shift, 0px)); }
-.world-art .far-strip { transform: translateX(var(--far-shift, 0px)); }
-.world-art .near-strip { transform: translateX(var(--near-shift, 0px)); }
-.world-art .woods-strip { transform: translateX(var(--woods-shift, 0px)); }
-.world-art .grass-strip { transform: translateX(var(--grass-shift, 0px)); }
-.world-art .biome-rail.distant { transform: translateX(var(--distant-shift, 0px)); }
-.world-art .biome-rail.foreground { transform: translateX(var(--foreground-shift, 0px)); }
-
-.world-art .sun { transform: translateX(calc(var(--landmark-x, 0px) * .09)); }
-.world-art .rainbow-arc { transform: translateX(calc(var(--landmark-x, 0px) * .1)); }
-.world-art .signal-tower { transform: translateX(calc(var(--landmark-x, 0px) * .55)); }
-
 .world-art .sky-particles { transform: none; }
 .world-art .sky-particles > .particle-strip {
   position: absolute;
   inset: 0 auto 0 0;
   display: flex;
   animation: none;
-  transform: translateX(var(--particle-shift, 0px));
 }
 .particle-tile { position: relative; flex: none; }
 .particle-tile > * { position: absolute; animation: twinkle 5s steps(4, end) var(--delay) infinite; }
 
-/* Each patterned ground layer is one exact repeat, rather than a viewport-wide
-   crop whose edge can break the repeat when the viewport is resized. */
-.world-art .ground { background-size: 100% 5px, 40px 8px, 74px 3px, 118px 4px; }
+/* One short, tileable pixel illustration per world. The extra repeat
+   moves within the clip while the opaque soil reaches the screen edge. */
+.ground-track {
+  position: absolute; inset: 0 calc(-1 * var(--repeat-width)) 0 0;
+  background: url('./assets/meadow.svg') repeat-x left top / var(--repeat-width) 100%;
+}
+.world-1 .ground-track { background-image: url('./assets/hollow.svg'); }
+.world-2 .ground-track { background-image: url('./assets/sandstone.svg'); }
+.world-3 .ground-track { background-image: url('./assets/signal.svg'); }
 
 .game-screen .warp.warp-replay {
   z-index: 20;
@@ -46,7 +39,7 @@
 /* Touch devices keep the same art and moving rails, but only the larger stars
    twinkle. Repeated offscreen scenery should not carry a desktop-sized budget
    of independent animations and soft filters throughout a continuous tour. */
-@media (hover: none) and (pointer: coarse) {
+@media (hover: none) and (pointer: coarse), (max-width: 760px) {
   .game-screen .world-art .particle-tile > i {
     animation: none;
     box-shadow: none;

@@ -24,7 +24,7 @@ function mascot(initial = {}) {
   const effects = [];
   const timers = new Map();
   const visibilityListeners = new Set();
-  let props = { running: true, unicorn: false, greeting: true, motion: true, interactive: true, world: 0, onJump: () => jumps++, ...initial };
+  let props = { running: true, unicorn: false, stopId: 'profile', motion: true, interactive: true, onJump: () => jumps++, ...initial };
   const dependenciesChanged = (old, next) => !old || !next || old.length !== next.length || next.some((value, index) => value !== old[index]);
   const react = {
     memo: component => component,
@@ -122,7 +122,7 @@ function mascot(initial = {}) {
   };
 }
 
-test('continuous running still greets, chats, waves, winks and hops', () => {
+test('continuous running greets once and keeps waving, winking and hopping quietly', () => {
   const scene = mascot();
   scene.advance(500);
   assert.equal(scene.speech.props.children, 'Hi!');
@@ -139,19 +139,77 @@ test('continuous running still greets, chats, waves, winks and hops', () => {
   }
   for (const gesture of ['wave', 'wink', 'hop']) assert.ok(gestures.has(gesture), gesture);
   assert.ok(scene.jumps > 0);
-  assert.ok(lines.length >= 6);
-  assert.ok(lines.slice(1).every((line, index) => line !== lines[index]));
+  assert.deepEqual(lines, ['Hi!']);
 });
 
-test('repeated running-state changes do not restart the chat timers', () => {
-  const scene = mascot({ greeting: false });
-  let spoke = false;
+test('repeated running-state changes do not interrupt or replay a stop’s line', () => {
+  const scene = mascot({ stopId: 'gift' });
+  const speechIds = new Set();
   for (let tick = 0; tick < 100; tick++) {
     scene.setProps({ running: tick % 2 === 0 });
     scene.advance(100);
-    spoke ||= Boolean(scene.speech);
+    if (scene.speech) {
+      assert.equal(scene.speech.props.children, 'One gift per receipt!');
+      speechIds.add(scene.speech.key);
+    }
   }
-  assert.ok(spoke);
+  assert.equal(speechIds.size, 1);
+  assert.equal(scene.speech, undefined);
+});
+
+test('a new stop clears the previous bubble and fast swipes skip the stops in between', () => {
+  const scene = mascot();
+  scene.advance(500);
+  assert.equal(scene.speech.props.children, 'Hi!');
+  for (const stopId of ['skills', 'tofu-systems', 'gift', 'delivery']) {
+    scene.setProps({ stopId });
+    assert.equal(scene.speech, undefined);
+    scene.advance(350);
+    assert.equal(scene.speech, undefined);
+  }
+  scene.advance(400);
+  assert.equal(scene.speech.props.children, 'Where’s my order?');
+  scene.setProps({ stopId: 'lostfound' });
+  scene.advance(750);
+  assert.equal(scene.speech.props.children, 'Lost your keys?');
+});
+
+test('opening details or hiding the tab does not replay the current line, but a portal allows a new one', () => {
+  const scene = mascot({ stopId: 'deck-forge' });
+  scene.advance(750);
+  assert.equal(scene.speech.props.children, 'Game night?');
+  scene.setProps({ interactive: false });
+  scene.setProps({ interactive: true });
+  scene.advance(1000);
+  assert.equal(scene.speech, undefined);
+  scene.hide(true);
+  scene.hide(false);
+  scene.advance(1000);
+  assert.equal(scene.speech, undefined);
+  scene.setProps({ stopId: 'icare', interactive: false });
+  scene.advance(1000);
+  assert.equal(scene.speech, undefined);
+  scene.setProps({ interactive: true });
+  scene.advance(750);
+  assert.equal(scene.speech.props.children, 'Frozen screen?');
+});
+
+test('all stops have distinct, compact arrival and tap lines even during auto run', () => {
+  const stops = 'profile skills tofu-systems gift delivery lostfound lostcash tour pick-us deck-forge maipaws icare tofu training contact'.split(' ');
+  const arrivals = new Set();
+  for (const stopId of stops) {
+    const scene = mascot({ stopId });
+    scene.advance(750);
+    const line = scene.speech.props.children;
+    assert.ok(line && line.length <= 21);
+    arrivals.add(line);
+    scene.click();
+    const reply = scene.speech.props.children;
+    assert.ok(reply && reply.length <= 21);
+    assert.notEqual(reply, line);
+    assert.equal(scene.jumps, 1);
+  }
+  assert.equal(arrivals.size, stops.length);
 });
 
 test('portal, details, hidden tabs and motion off clear all mascot timers', () => {
@@ -166,19 +224,26 @@ test('portal, details, hidden tabs and motion off clear all mascot timers', () =
   assert.equal(scene.timerCount, 0);
   scene.hide(false);
   scene.setProps({ motion: false });
+  scene.setProps({ stopId: 'gift' });
+  scene.click();
+  scene.advance(1500);
+  assert.equal(scene.speech, undefined);
+  assert.equal(scene.jumps, 0);
   assert.equal(scene.timerCount, 0);
   assert.equal(scene.tree.props['data-gesture-enabled'], false);
 });
 
-test('tapping the mascot emits one jump and ignores duplicate hop activation', () => {
-  const scene = mascot({ greeting: false });
+test('tapping before arrival cancels the pending line and ignores duplicate hop activation', () => {
+  const scene = mascot({ stopId: 'deck-forge' });
   scene.click();
   assert.equal(scene.tree.props['data-gesture'], 'activation');
   assert.equal(scene.jumps, 1);
-  assert.ok(scene.speech);
+  assert.equal(scene.speech.props.children, 'Table for four?');
+  const speechKey = scene.speech.key;
   scene.click();
   assert.equal(scene.jumps, 1);
   scene.advance(1300);
+  assert.equal(scene.speech.key, speechKey);
   scene.click();
   assert.equal(scene.jumps, 2);
 });

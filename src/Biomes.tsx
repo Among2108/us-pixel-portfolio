@@ -158,7 +158,7 @@ export const WorldArt = memo(function WorldArt({ world, prop, tileCount = 4 }: {
   return <div className="world-art" aria-hidden="true">
     {world === 0 ? <Landscape tileCount={tileCount} /> : world === 1 ? <Hollow tileCount={tileCount} /> : world === 2 ? <Sandbox prop={prop} tileCount={tileCount} /> : <Signal tileCount={tileCount} />}
     <SkyParticles world={world} tileCount={tileCount} />
-    <div className="ground" />
+    <div className="ground"><div className="ground-track" /></div>
   </div>
 })
 

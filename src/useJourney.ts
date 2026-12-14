@@ -413,7 +413,7 @@ export function useJourney(track: RefObject<HTMLElement | null>, screen: RefObje
     }
   }, [geometry, pauseForInteraction, arriveAtContact, clearVisit])
 
-  const goTo = useCallback((id: ReadingStopId) => {
+  const goTo = useCallback((id: ReadingStopId, immediate = false) => {
     if (replayTransition.current) return
     pauseForInteraction()
     if (id !== 'contact') clearVisit()
@@ -422,7 +422,7 @@ export function useJourney(track: RefObject<HTMLElement | null>, screen: RefObje
     if (!stop || !layout) return
     window.scrollTo({
       top: layout.top + stop.at / routeLength * layout.range,
-      behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+      behavior: immediate || prefersReducedMotion() ? 'instant' : 'smooth',
     })
   }, [geometry, pauseForInteraction, clearVisit])
 

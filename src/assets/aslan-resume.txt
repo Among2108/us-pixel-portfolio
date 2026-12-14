@@ -1,93 +1,73 @@
 ASLAN PROMJIT
 Junior Full-Stack Developer
-Customer Service & Technical Support Background
-Portfolio Summary
+https://amonuszq.com
 
-I'm Aslan, a Junior Full-Stack Developer with a background in customer
-service and basic technical support. I enjoy building practical web
-applications and clear, user-friendly experiences.
+At Tofu Skincare, I worked the service counter and built five apps my
+teammates and I used on the job.
 
-TECHNOLOGIES I USE AND CONTINUE TO LEARN
+FIVE APPS I BUILT FOR TOFU SKINCARE
+Google Apps Script and Google Sheets
 
-Languages: JavaScript, TypeScript, SQL, HTML, CSS
-Front end: React, Next.js, Tailwind CSS
-Back end: Node.js, Express.js, REST APIs
-Databases: MongoDB, PostgreSQL
-Workflow and design: Git, Figma, responsive interface design
-Internal tools: Google Apps Script, Google Sheets
-AI-assisted development: ChatGPT, Codex CLI, Figma Make
-Service and support: Customer communication, complaint handling,
-basic troubleshooting, coordination
+Gift & Stock POS
+Our team shared one iPad. I used receipt numbers to block repeat gift
+claims and update stock. The team saw fewer repeat claims and could
+look up the history of each redemption.
 
-I use AI tools to clarify requirements, explore interface ideas,
-understand unfamiliar code, and support debugging while continuing
-to develop my own programming skills.
+Delivery Management
+I linked order intake, packing and delivery updates so staff could
+answer questions about an order and check its delivery photo.
 
-WORK EXPERIENCE
+Lost & Found
+I built a searchable photo log and a form that records the recipient's
+name, signature and collection date when an item is returned.
 
-iCare
-Customer Service, Front Desk & Basic Technical Support
-Supported customers at the front desk, handled administrative tasks,
-and helped troubleshoot iPhone, iPad, and MacBook issues before
-escalating cases to technicians.
-- Answered customer questions and explained the next steps in the
-  service process.
-- Performed basic checks for software and device issues.
-- Coordinated service cases with technicians and assisted with limited
-  hands-on repair tasks.
+Lost Cash Log
+I wrote a form that totals notes and coins by denomination and keeps
+the breakdown with photos and handover records.
 
-Tofu Skincare
-Customer Service
-Assisted Thai and international customers, answered questions, handled
-concerns, and coordinated with colleagues. I also developed internal web
-applications to support the team's everyday work.
+Tour Management & Operations Hub
+I built a check-in queue and sales dashboard so the team could confirm
+group sizes and keep guide and tour company payouts separate.
 
-  Internal Web Applications — Used in daily operations
-  Five Google Apps Script applications supported everyday operations
-  at Tofu Skincare, using Google Apps Script and Google Sheets:
-  - Gift & Stock POS
-  - Delivery Management
-  - Lost & Found
-  - Lost Cash Log
-  - Tour Management & Operations Hub
+WEB PROJECTS
 
-TRAINING
+PICK US — Prototype
+A Thai–English shopping assistant for overseas customers. I built the
+API with separate access for customers requesting quotes and staff
+reviewing requests and payments.
+Next.js, React, TypeScript, Tailwind CSS, PostgreSQL
+https://pick-us-v2-pilot-ce0a1f.netlify.app/
+
+DECK FORGE — Prototype
+I designed a booking flow that checks table availability and calculates
+prices and deposits on the server. Payments use Omise Test Mode.
+Next.js, React, TypeScript, Auth.js, Prisma, PostgreSQL, Omise, Railway
+https://toykan-merchant-review-production.up.railway.app/
+
+MaiPaws — Team demo
+Our team built a pet shop simulation. Shoppers browse by animal and try
+the checkout. Admins manage listings and product photos.
+React, Vite, Tailwind CSS, Node.js, Express.js, MongoDB, REST APIs, JWT
+https://jsd-project-group-2.vercel.app/
+
+EXPERIENCE AND TRAINING
+
+iCare — Front Desk and Basic Technical Support
+I checked iPhones, iPads and MacBooks, handled service paperwork
+and passed repair cases to technicians.
+
+Tofu Skincare — Customer Service
+I helped Thai and international customers track orders, find lost items
+and claim gifts. I also wrote the five store apps described above.
 
 Generation Thailand — Software Development Bootcamp
-Built a foundation in web development through hands-on work with
-JavaScript and React, Git-based workflows, and collaborative projects.
-The bootcamp strengthened my problem-solving, communication, and
-adaptability, and helped me connect technical learning with practical
-team development.
+I built web apps with classmates using JavaScript, React and Git.
 
-PERSONAL PROJECTS
+SKILLS
 
-PICK US — Prototype · Testing
-Thai–English Shopping Assistance Web App
-A bilingual shopping-assistance prototype for international customers
-requesting products from Thailand, with customer and admin workflows
-under development and testing.
-Technologies: Next.js, React, TypeScript, Tailwind CSS, PostgreSQL.
-Demo: https://pick-us-v2-pilot-ce0a1f.netlify.app/
-
-DECK FORGE — Prototype · Testing
-Board Game & Trading Card Store Web App
-A store and table-booking prototype that brings together service
-information, booking details, and price-and-deposit estimates.
-Payment integration uses Omise Test Mode, with a LINE notification
-prototype.
-Technologies: Next.js, React, TypeScript, Auth.js, Prisma, PostgreSQL,
-Omise, Railway.
-Demo: https://toykan-merchant-review-production.up.railway.app/
-
-MaiPaws — Functional Demo
-Simulated Pet E-commerce Web App
-A working full-stack demo of a pet e-commerce store, built as a team
-project with product browsing, shopping-cart, and order workflows.
-Developed through a Git-based collaborative workflow.
-Technologies: React, Vite, Tailwind CSS, Node.js, Express.js, MongoDB,
-REST APIs, JWT.
-Demo: https://jsd-project-group-2.vercel.app/
+Front end: JavaScript, TypeScript, HTML, CSS, React, Next.js, Tailwind CSS
+Back end: Node.js, Express.js, REST APIs, SQL, PostgreSQL, MongoDB
+Tools: Git, GitHub, Figma, ChatGPT, Codex CLI, Figma Make
 
 CONTACT
 

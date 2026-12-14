@@ -3,38 +3,38 @@ export type { ImageVariant } from './imageVariants'
 
 // Chapter order is independent of the theme IDs used by art, sound and mascot lines.
 export const worlds = [
-  { id: 'about', navLabel: 'About', title: 'About Me', theme: 'Space Meadow', themeIndex: 0, tint: '#9bcab5' },
-  { id: 'projects', navLabel: 'Projects', title: 'Projects', theme: 'Rainbow Hollow', themeIndex: 1, tint: '#c6b6e8' },
-  { id: 'experience', navLabel: 'Experience', title: 'Work Experience', theme: 'Creative Sandbox', themeIndex: 2, tint: '#f2c69a' },
-  { id: 'contact', navLabel: 'Contact', title: 'Contact', theme: 'Final Signal', themeIndex: 3, tint: '#a9cfc9' },
+  { id: 'about', soil: '#a2c69e', navLabel: 'About', title: 'About Me', theme: 'Space Meadow', themeIndex: 0, tint: '#9bcab5' },
+  { id: 'projects', soil: '#a18bce', navLabel: 'Projects', title: 'Projects', theme: 'Rainbow Hollow', themeIndex: 1, tint: '#c6b6e8' },
+  { id: 'experience', soil: '#d89f67', navLabel: 'Experience', title: 'Work Experience', theme: 'Creative Sandbox', themeIndex: 2, tint: '#f2c69a' },
+  { id: 'contact', soil: '#284353', navLabel: 'Contact', title: 'Contact', theme: 'Final Signal', themeIndex: 3, tint: '#a9cfc9' },
 ] as const
 
 export const profile = {
   name: 'Aslan Promjit',
   title: 'Junior Full-Stack Developer',
-  subtitle: 'Customer Service & Technical Support Background',
-  intro: "I'm Aslan, a Junior Full-Stack Developer. I built five web apps to solve problems I saw while working in customer service.",
+  subtitle: 'Customer service & technical support',
+  intro: 'At Tofu Skincare, I worked the service counter and built five apps my teammates and I used on the job.',
   detail: [
-    'My experience at iCare involved front-desk service, administrative tasks, and basic troubleshooting for Apple devices. At Tofu Skincare, I combined customer service with developing Google Apps Script tools for daily operations.',
-    'I work with JavaScript, React, Node.js, and databases, and continue to build my skills through hands-on projects. I also use AI-assisted tools to explore ideas, understand code, support debugging, and develop interface prototypes.',
+    'At iCare, I helped customers troubleshoot their iPhones, iPads and MacBooks. I checked for software issues and passed repairs on to a technician.',
+    'At Tofu Skincare, we shared one iPad. I wanted to be able to tell a customer, right there at the counter, whether their receipt was still valid for a gift. I built that check with Google Apps Script and Google Sheets.',
+    'I’m looking for a junior developer role where I can work on both the interface and the API behind it.',
   ],
-  aiDescription: 'I use AI tools to clarify requirements, explore interface ideas, understand unfamiliar code, and support debugging while continuing to develop my own programming skills.',
 } as const
 
 export const skills = [
-  { id: 'languages', label: 'Languages', items: ['JavaScript', 'TypeScript', 'SQL', 'HTML', 'CSS'] },
+  { id: 'languages', label: 'Languages & markup', items: ['JavaScript', 'TypeScript', 'SQL', 'HTML', 'CSS'] },
   { id: 'frontend', label: 'Front end', items: ['React', 'Next.js', 'Tailwind CSS'] },
   { id: 'backend', label: 'Back end', items: ['Node.js', 'Express.js', 'REST APIs'] },
   { id: 'databases', label: 'Databases', items: ['MongoDB', 'PostgreSQL'] },
-  { id: 'workflow', label: 'Workflow and design', items: ['Git', 'Figma', 'responsive interface design'] },
-  { id: 'internal', label: 'Internal tools', items: ['Google Apps Script', 'Google Sheets'] },
-  { id: 'ai', label: 'AI-assisted development', items: ['ChatGPT', 'Codex CLI', 'Figma Make'] },
-  { id: 'service', label: 'Service and support', items: ['Customer communication', 'complaint handling', 'basic troubleshooting', 'coordination'] },
+  { id: 'internal', label: 'Store tools', items: ['Google Apps Script', 'Google Sheets'] },
+  { id: 'workflow', label: 'Design & workflow', items: ['Figma', 'Git', 'GitHub'] },
+  { id: 'service', label: 'Customer support', items: ['Troubleshooting', 'Complaint handling', 'Thai and English'] },
+  { id: 'ai', label: 'AI tools', items: ['ChatGPT', 'Codex CLI', 'Figma Make'] },
 ] as const
 
 export const contact = {
-  title: "Let's Connect",
-  body: "I'm interested in opportunities where I can combine customer service, practical problem-solving, and growing full-stack development skills.",
+  title: 'Contact Aslan',
+  body: 'I’m looking for a junior developer role. If your team is hiring, I’d love to hear what you’re building.',
   email: 'oassalam2108@gmail.com',
   phone: '+66 61 621 3960',
   phoneHref: 'tel:+66616213960',
@@ -48,21 +48,21 @@ export const contact = {
 
 // Every card has its own scroll position. App and training cards supply their own detailed copy.
 export const beats = [
-  { id: 'profile', at: 0, world: 0, label: 'THE ADVENTURE BEGINS', title: 'HI, I’M|ASLAN.', copy: profile.intro },
-  { id: 'skills', at: .88, world: 0, label: '01 / THE PLAYER', title: 'ABOUT|ME.', copy: 'Technologies I use and continue to learn through hands-on projects.' },
-  { id: 'tofu-systems', at: 2.14, world: 1, label: '02 / RAINBOW HOLLOW', title: '5 APPS|I BUILT.', copy: 'I built five web apps for the team at Tofu Skincare using Google Apps Script and Google Sheets.' },
-  { id: 'gift', at: 3.10, world: 1, label: '02 / TOFU SKINCARE', title: 'GIFT &|STOCK POS.', copy: '' },
-  { id: 'delivery', at: 4.06, world: 1, label: '02 / TOFU SKINCARE', title: 'DELIVERY|MANAGEMENT.', copy: '' },
-  { id: 'lostfound', at: 5.02, world: 1, label: '02 / TOFU SKINCARE', title: 'LOST &|FOUND.', copy: '' },
-  { id: 'lostcash', at: 5.98, world: 1, label: '02 / TOFU SKINCARE', title: 'LOST|CASH LOG.', copy: '' },
-  { id: 'tour', at: 6.94, world: 1, label: '02 / TOFU SKINCARE', title: 'TOUR|OPERATIONS.', copy: '' },
-  { id: 'pick-us', at: 7.90, world: 1, label: '02 / PERSONAL PROJECTS', title: 'PICK US.', copy: 'Thai–English shopping assistance currently being prototyped and tested.' },
-  { id: 'deck-forge', at: 8.86, world: 1, label: '02 / PERSONAL PROJECTS', title: 'DECK|FORGE.', copy: 'A store and table-booking prototype currently being tested.' },
-  { id: 'maipaws', at: 9.82, world: 1, label: '02 / PERSONAL PROJECTS', title: 'MEET|MAIPAWS.', copy: 'A functional simulated pet e-commerce demo developed as a team project.' },
-  { id: 'icare', at: 10.89, world: 2, label: '03 / CREATIVE SANDBOX', title: 'WORK|EXPERIENCE.', copy: 'Customer service, front-desk operations and basic Apple device support.' },
-  { id: 'tofu', at: 11.85, world: 2, label: '03 / FIELD NOTE 02', title: 'TOFU|SKINCARE.', copy: 'I helped customers and built tools to solve problems I saw at the counter.' },
-  { id: 'training', at: 12.81, world: 2, label: '03 / TRAINING', title: 'TRAINING.', copy: '' },
-  { id: 'contact', at: 13.91, world: 3, label: '04 / SIGNAL ESTABLISHED', title: 'LET’S|CONNECT.', copy: contact.body },
+  { id: 'profile', at: 0, world: 0, label: 'JUNIOR FULL-STACK DEVELOPER', title: 'HI, I’M|ASLAN.', copy: profile.intro },
+  { id: 'skills', at: .88, world: 0, label: 'MY TOOLKIT', title: 'WHAT|I USE.', copy: 'At the store, I used Apps Script and Sheets. For my web projects, I use React and build APIs with Node.js.' },
+  { id: 'tofu-systems', at: 2.14, world: 1, label: 'TOFU SKINCARE', title: '5 APPS|I BUILT.', copy: 'We shared one iPad at the counter. I used it to give the team a way to check a receipt before handing out a gift.' },
+  { id: 'gift', at: 3.10, world: 1, label: 'TOFU SKINCARE', title: 'GIFT &|STOCK POS.', copy: '' },
+  { id: 'delivery', at: 4.06, world: 1, label: 'TOFU SKINCARE', title: 'DELIVERY|TRACKER.', copy: '' },
+  { id: 'lostfound', at: 5.02, world: 1, label: 'TOFU SKINCARE', title: 'LOST &|FOUND.', copy: '' },
+  { id: 'lostcash', at: 5.98, world: 1, label: 'TOFU SKINCARE', title: 'LOST|CASH LOG.', copy: '' },
+  { id: 'tour', at: 6.94, world: 1, label: 'TOFU SKINCARE', title: 'TOUR|OPERATIONS.', copy: '' },
+  { id: 'pick-us', at: 7.90, world: 1, label: 'PERSONAL PROJECT', title: 'PICK US.', copy: 'How can someone overseas order a product from Thailand?' },
+  { id: 'deck-forge', at: 8.86, world: 1, label: 'PERSONAL PROJECT', title: 'DECK|FORGE.', copy: 'How much will a table cost for four players on Friday night?' },
+  { id: 'maipaws', at: 9.82, world: 1, label: 'TEAM PROJECT', title: 'MAIPAWS.', copy: 'A pet shop built for practice.' },
+  { id: 'icare', at: 10.89, world: 2, label: 'FRONT DESK & TECHNICAL SUPPORT', title: 'ICARE.', copy: '' },
+  { id: 'tofu', at: 11.85, world: 2, label: 'CUSTOMER SERVICE', title: 'TOFU|SKINCARE.', copy: '' },
+  { id: 'training', at: 12.81, world: 2, label: 'SOFTWARE DEVELOPMENT BOOTCAMP', title: 'GENERATION|THAILAND.', copy: '' },
+  { id: 'contact', at: 13.91, world: 3, label: 'END OF THE TRAIL', title: 'SAY|HELLO.', copy: contact.body },
 ] as const
 
 export const worldStops = worlds.map((_, world) => beats.findIndex(beat => beat.world === world))
@@ -119,15 +119,15 @@ function image(id: string, caption: string, alt: string, kind: PortfolioImage['k
 export const portraitImage = image('aslan', 'Portrait of Aslan Promjit.', 'Portrait of Aslan Promjit.', 'photo')
 export const portraitSrc = portraitImage.preview?.src
 export const resumeFiles = [
-  { id: 'resume-en', label: 'Download Résumé — English', expectedFilename: 'Aslan_Promjit_Resume_EN.pdf' },
-  { id: 'resume-th', label: 'ดาวน์โหลดเรซูเม่ — ภาษาไทย', expectedFilename: 'Aslan_Promjit_Resume_TH.pdf' },
+  { id: 'resume-en', label: 'English CV', expectedFilename: 'Aslan_Promjit_Resume_EN.pdf' },
+  { id: 'resume-th', label: 'เรซูเม่ภาษาไทย', expectedFilename: 'Aslan_Promjit_Resume_TH.pdf' },
 ].map(file => ({
   ...file,
   src: availableResumes[file.id] ? `/resume/${availableResumes[file.id]}` : undefined,
 }))
 
 export type Entry = {
-  id: string
+  id: (typeof beats)[number]["id"]
   parentId?: string
   name: string
   category: string
@@ -141,32 +141,33 @@ export type Entry = {
 }
 
 export type TofuSystem = {
-  id: string
+  id: (typeof beats)[number]['id']
   parentId: 'tofu'
   name: string
   summary: string
   problem: string
   detail: readonly string[]
+  improvement?: string
   badge: string
   images: readonly PortfolioImage[]
 }
 
-const internalStatus = 'Used in daily operations'
+const internalStatus = 'Used in store'
 
 export const tofuSkincare = {
   id: 'tofu',
   name: 'Tofu Skincare',
   category: 'Customer Service',
-  copy: "I helped Thai and international customers and worked with colleagues to resolve issues. I also built five apps for our store team.",
-  detail: [],
+  copy: 'I helped Thai and international customers track orders, find lost items and claim gifts. I also wrote the apps our team used to check those records.',
+  detail: ['One question kept coming up at the counter. Had a customer already collected a gift with this receipt? I made the receipt number the lookup key so my colleagues could check on the spot.'],
   tags: ['Customer service', 'Operational coordination', 'Internal web applications'],
   art: 'tofu',
-  images: [image('tofu-workplace-01', 'Shoppers and carts fill the entrance to Tofu Skincare Megamart.', 'Customers stand beside shopping carts near the entrance, with more shoppers visible in the cosmetics aisles. Faces are obscured.', 'photo')],
+  images: [image('tofu-workplace-01', 'Tofu Skincare Megamart during a busy shift.', 'Customers stand beside shopping carts near the entrance, with more shoppers visible in the cosmetics aisles. Faces are obscured.', 'photo')],
   internalApplications: {
     id: 'tofu-systems',
-    name: '5 web apps I built for Tofu Skincare',
-    copy: 'I designed these tools around problems I saw at the counter. Our team used them daily to track stock, deliveries and lost items.',
-    detail: ['I developed internal tools for stock and gift records, delivery coordination, lost-property records, found-cash records, and tour operations, using Google Apps Script and Google Sheets.'],
+    name: 'Tofu Skincare · Store tools',
+    copy: 'I built these with Google Apps Script and Google Sheets for the team I worked with at the counter.',
+    detail: ['I worked in customer service at Tofu Skincare and built the tools our team used to issue gifts, track orders, return lost property and check in tour groups.'],
     badge: internalStatus,
     art: 'systems',
     systems: [
@@ -174,9 +175,10 @@ export const tofuSkincare = {
         id: 'gift',
         parentId: 'tofu',
         name: 'Gift & Stock POS',
-        problem: 'Staff needed to check whether a receipt had already been used to claim a gift.',
-        summary: 'I built an iPad form that checks receipt numbers, blocks repeat gift claims and updates stock when staff issue a gift.',
-        detail: ['Staff saw fewer repeat claims and could check remaining stock and redemption history more easily.'],
+        problem: "Had this receipt already been used?",
+        summary: "I built an iPad form that blocks a second claim on the same receipt and deducts each gift from stock.",
+        detail: ["We had no stock count or redemption history to check. After we started using the form, we saw fewer repeat claims and could look up the remaining stock."],
+        improvement: "I designed this for our one shared iPad. If we added another, I’d lock the receipt check and stock update together so two staff members couldn’t approve the same claim at once.",
         badge: internalStatus,
         images: [
           image('tofu-gift-01', 'Gift-redemption eligibility and receipt-check form, with sensitive information hidden.', 'Gift & Stock POS gift-redemption eligibility and receipt-check form'),
@@ -187,9 +189,9 @@ export const tofuSkincare = {
         id: 'delivery',
         parentId: 'tofu',
         name: 'Delivery Management',
-        problem: 'When a customer called about an order, staff needed to know how far it had progressed.',
-        summary: 'I connected order intake, packing and delivery updates so staff could track each order and check photos in one place.',
-        detail: ['Staff can look up the latest delivery status and review the delivery photo.'],
+        problem: "“Has my order left the store yet?”",
+        summary: "I linked order intake, packing and delivery updates so staff could check the latest status while helping a customer.",
+        detail: ["We can look up an order, check the last step recorded and open the delivery photo from the same record."],
         badge: internalStatus,
         images: [
           image('tofu-delivery-01', 'Shipment tracking shows delivery status and the evidence area, with sensitive information hidden.', 'Delivery Management shipment tracking and delivery evidence view'),
@@ -200,12 +202,12 @@ export const tofuSkincare = {
         id: 'lostfound',
         parentId: 'tofu',
         name: 'Lost & Found',
-        problem: 'Staff needed to match customer descriptions to found items and verify each return.',
-        summary: 'I built a searchable photo log for lost items and a return form that records the recipient’s name, signature and collection date.',
-        detail: ['Staff can search for an item, compare its photo and check who collected it.'],
+        problem: "Which item belongs to this customer?",
+        summary: "I built a searchable photo log. When someone collects an item, the team records their name, signature and collection date.",
+        detail: ["A photo helps us compare similar items. The return record lets a colleague on another shift check who collected one and when."],
         badge: internalStatus,
         images: [
-          image('tofu-lostfound-01', 'The dashboard and search filters help staff find lost-property records; record values are hidden.', 'Lost & Found dashboard, search filters and record list'),
+          image('tofu-lostfound-01', 'The dashboard and search filters help staff find lost-property records. Record values are hidden.', 'Lost & Found dashboard, search filters and record list'),
           image('tofu-lostfound-02', 'Recipient details, signatures, and evidence document the return of an item.', 'Lost & Found return and handover record'),
         ],
       },
@@ -213,9 +215,9 @@ export const tofuSkincare = {
         id: 'lostcash',
         parentId: 'tofu',
         name: 'Lost Cash Log',
-        problem: 'Staff needed to record the exact notes and coins they found as well as the total amount.',
-        summary: 'I built a form that adds up notes and coins by denomination and stores photos and handover records.',
-        detail: ['Staff can compare the breakdown with the photo and check the handover record.'],
+        problem: "How do we check the amount at handover?",
+        summary: "Staff enter how many notes and coins they found by denomination. My form adds them up and saves the breakdown.",
+        detail: ["Keeping the breakdown alongside a photo lets a colleague check the actual notes and coins as well as the total."],
         badge: internalStatus,
         images: [
           image('tofu-lostcash-01', 'The cash-entry form includes a denomination-calculator control and total field, with record information hidden.', 'Lost Cash Log cash-entry form and denomination-calculator control'),
@@ -226,9 +228,9 @@ export const tofuSkincare = {
         id: 'tour',
         parentId: 'tofu',
         name: 'Tour Management & Operations Hub',
-        problem: 'The store needed to verify group sizes and record payments to guides and tour companies.',
-        summary: 'I built a guide check-in form, an arrival queue and a sales dashboard with separate payout records for guides and tour companies.',
-        detail: ['Staff can confirm arrivals, review sales and prepare a voucher for each recipient.'],
+        problem: "How many people actually arrived?",
+        summary: "I built a check-in queue for tour groups and a sales dashboard that keeps guide and company payouts separate.",
+        detail: ["Guides submit an expected headcount. Staff confirm the number of arrivals with a photo, then use the sales record to prepare separate vouchers for the guide and tour company."],
         badge: internalStatus,
         images: [
           image('tofu-tour-01', 'Guide registration and check-in form for preparing incoming tour groups, with sensitive information hidden.', 'Tour Management & Operations Hub guide registration and tour check-in form'),
@@ -247,12 +249,8 @@ export const entries: readonly Entry[] = [
     id: 'icare',
     name: 'iCare',
     category: 'Customer Service, Front Desk & Basic Technical Support',
-    copy: 'Supported customers at the front desk, handled administrative tasks, and helped troubleshoot iPhone, iPad, and MacBook issues before escalating cases to technicians.',
-    detail: [
-      'Answered customer questions and explained the next steps in the service process.',
-      'Performed basic checks for software and device issues.',
-      'Coordinated service cases with technicians and assisted with limited hands-on repair tasks.',
-    ],
+    copy: 'I checked iPhones, iPads and MacBooks at the service counter, explained the next steps and passed repair cases to technicians.',
+    detail: ['I handled front-desk paperwork and asked customers to show me what was going wrong. I checked for software issues first and helped with some hands-on repairs.'],
     tags: ['Customer service', 'Front desk', 'Basic troubleshooting'],
     art: 'care',
     images: [image('icare-workplace-01', 'iCare reception and service-counter area.', 'iCare front desk and service-counter interior', 'photo')],
@@ -273,10 +271,13 @@ export const entries: readonly Entry[] = [
     id: 'pick-us',
     name: 'PICK US',
     demoUrl: 'https://pick-us-v2-pilot-ce0a1f.netlify.app/',
-    category: 'Thai–English Shopping Assistance Web App',
-    badge: 'Prototype · Testing',
-    copy: 'A bilingual shopping-assistance prototype for international customers requesting products from Thailand, with customer and admin workflows under development and testing.',
-    detail: ['The prototype is designed around purchase requests, quotations, payment notifications, and order tracking. Its scope includes a custom API and separate customer and admin workflows for reviewing requests and payment information.'],
+    category: 'Thai–English shopping assistant',
+    badge: 'Prototype',
+    copy: 'I built a Thai–English shopping assistant and its API. Customers request a quote, while staff review requests and payment details separately.',
+    detail: [
+      'A customer describes the product they want, receives a quotation and can follow the order after reporting a payment.',
+      'I separated the customer and admin API permissions so shoppers can track their own requests while staff review the payment information. The public catalogue is a preview and isn’t accepting new requests.',
+    ],
     tags: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'PostgreSQL'],
     art: 'package',
     images: [image('pick-us-01', 'Customer-facing catalogue preview. Requests and photo enquiries are not open yet.', 'PICK US catalogue homepage with language selection and shopping navigation')],
@@ -285,10 +286,13 @@ export const entries: readonly Entry[] = [
     id: 'deck-forge',
     name: 'DECK FORGE',
     demoUrl: 'https://toykan-merchant-review-production.up.railway.app/',
-    category: 'Board Game & Trading Card Store Web App',
-    badge: 'Prototype · Testing',
-    copy: 'A store and table-booking prototype that brings together service information, booking details, and price-and-deposit estimates.',
-    detail: ['The project explores choosing a date, time, and party size, checking booking availability, and reviewing the cost before checkout. Its scope includes server-side pricing, customer and admin access, and a single-booking checkout flow. Payment integration uses Omise Test Mode, with a LINE notification prototype.'],
+    category: 'Board game table booking',
+    badge: 'Prototype',
+    copy: 'I designed a board game booking flow that checks table availability and shows the price and deposit before checkout.',
+    detail: [
+      'Players choose a time and group size. The server checks availability and table capacity, then calculates the price and deposit. Each checkout covers one booking.',
+      'The prototype uses LINE for customers and Google for staff. Payments run in Omise Test Mode. I’m also trying out LINE booking notifications.',
+    ],
     tags: ['Next.js', 'React', 'TypeScript', 'Auth.js', 'Prisma', 'PostgreSQL', 'Omise', 'Railway'],
     art: 'cards',
     images: [image('deck-forge-01', 'Table-service information and entry points for price and deposit estimates.', 'DECK FORGE table-service homepage with service details, price information and booking estimate actions')],
@@ -297,12 +301,12 @@ export const entries: readonly Entry[] = [
     id: 'maipaws',
     name: 'MaiPaws',
     demoUrl: 'https://jsd-project-group-2.vercel.app/',
-    category: 'Simulated Pet E-commerce Web App',
-    badge: 'Functional Demo',
-    copy: 'A working full-stack demo of a pet e-commerce store, built as a team project with product browsing, shopping-cart, and order workflows.',
+    category: 'Pet shop simulation',
+    badge: 'Team demo',
+    copy: 'My teammates and I grouped products by pet so shoppers could go straight to supplies for their dog, cat, bird or fish.',
     detail: [
-      'MaiPaws is a simulated online store with categories for dogs, cats, birds, and fish. The project uses a responsive React interface and a Node.js/Express API with MongoDB. Its demo includes authentication, separate user and admin access, product management, image uploads, cart handling, and order processing.',
-      'Developed through a Git-based collaborative workflow.',
+      'Our team used React for the storefront and a Node.js and Express API backed by MongoDB. We used Git to work on the same codebase.',
+      'Shoppers browse products and try the checkout. Admins manage listings and upload product photos. We kept those two roles separate using JWT authentication and role checks.',
     ],
     tags: ['React', 'Vite', 'Tailwind CSS', 'Node.js', 'Express.js', 'MongoDB', 'REST APIs', 'JWT'],
     art: 'pet',
@@ -314,8 +318,8 @@ export const training = {
   id: 'training',
   name: 'Generation Thailand — Software Development Bootcamp',
   category: 'Training',
-  copy: 'Built a foundation in web development through hands-on work with JavaScript and React, Git-based workflows, and collaborative projects.',
-  detail: ['The bootcamp strengthened my problem-solving, communication, and adaptability, and helped me connect technical learning with practical team development.'],
+  copy: 'I learned JavaScript and React by building web apps with classmates. We used Git to bring our changes together.',
+  detail: ['Working on a shared project meant agreeing on what each part of the app needed to do and explaining my changes to teammates.'],
   images: [image('generation-bootcamp', 'A group activity at the Generation Thailand bootcamp.', 'Bootcamp participants in blue Generation Thailand shirts smile as a seated teammate holds a crumpled paper ball.', 'photo')],
 } as const
 

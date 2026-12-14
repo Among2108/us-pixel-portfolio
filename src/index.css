@@ -7,11 +7,6 @@
     --mint: #9bcab5;
     --sage: #527962;
     --line: #cbd8c9;
-    --meadow-soil: #b0ccb0;
-    --hollow-soil: #b7aad3;
-    --sandbox-soil: #dcb78f;
-    --signal-soil: #729585;
-    --page-soil: var(--meadow-soil);
     --pixel: 'Press Start 2P', monospace;
     --mono: 'DM Mono', monospace;
     --sans: 'Manrope', system-ui, sans-serif;
@@ -21,13 +16,10 @@
   }
 
   html { scrollbar-color: #7da78f var(--cream); scrollbar-width: thin; scrollbar-gutter: stable; }
-  html:has(.game-screen.world-1) { --page-soil: var(--hollow-soil); }
-  html:has(.game-screen.world-2) { --page-soil: var(--sandbox-soil); }
-  html:has(.game-screen.world-3) { --page-soil: var(--signal-soil); }
-  /* Keep document scrolling native while containing endpoint bounce. The
-     document canvas matches the floor if a browser exposes its boundary. */
-  html:has(.game-screen), html:has(.game-screen) body {
-    background: var(--page-soil);
+  /* An embedded browser can keep the page's initial background under its
+     controls. Match our header from first paint and scope soil to the stage. */
+  html, body, #root, .scroll-track {
+    background-color: var(--cream);
     overscroll-behavior-y: none;
   }
   button:not(:disabled) { cursor: pointer; }
@@ -39,16 +31,10 @@
   --step: clamp(440px, max(70svh, 42vw), 780px);
   position: relative; min-height: calc(100dvh + var(--route-size) * var(--step)); overflow-anchor: none;
 }
-.reading-anchors { display: none; }
-@media (pointer: coarse) and (hover: none) {
-  /* Give native touch inertia a stopping point for each card. Auto Run
-     controls its own subpixel position so never snap while it's playing. */
-  html:has(.scroll-track[data-snap]) { scroll-snap-type: y proximity; }
-  .reading-anchors { display: block; position: absolute; inset: 0; pointer-events: none; }
-  .reading-anchors i {
-    position: absolute; top: calc(var(--at) * var(--step)); width: 1px; height: 1px;
-    scroll-snap-align: start; scroll-snap-stop: always;
-  }
+/* No mid-swipe snap changes. The browser owns inertia and the journey
+   controller completes an unfinished portal only after input stops. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .scroll-track { --step: clamp(330px, 50svh, 470px); }
 }
 .startup { min-height: 100dvh; display: grid; place-items: center; background: var(--cream); }
 .startup-art { position: relative; width: min(300px, 76vw); color: var(--green); }
@@ -123,9 +109,6 @@
   --shadow: #709680;
   --sky: linear-gradient(180deg, #d9ebe2 0%, #e9f0e0 56%, #eff3df 100%);
   --particle: #fdfbec;
-  --soil: var(--meadow-soil);
-  --turf: #4e7d61;
-  --ground-detail: #94b99d;
   position: relative; container-type: inline-size; isolation: isolate; overflow: hidden;
   border: 2px solid var(--green);
   color: var(--stage-ink);
@@ -136,18 +119,15 @@
   --stage-ink: #382e50; --title-accent: #6d5090; --card-fill: #fcf5ef; --card-top: #eadcf1;
   --card-line: #c9b6d6; --shadow: #9c89b5; --particle: #fffbff;
   --sky: linear-gradient(160deg, #dbd6fa 0%, #f4dfed 56%, #faeace 100%);
-  --soil: var(--hollow-soil); --turf: #8168a6; --ground-detail: #a291c1;
 }
 .world-2 {
   --stage-ink: #4d3930; --title-accent: #825e48; --card-fill: #fff5e6; --card-top: #f0dac4;
   --card-line: #d8bb9f; --shadow: #c29070; --particle: #fff8e0;
   --sky: linear-gradient(175deg, #f3dbc0 0%, #faf0d9 66%, #f7e6c8 100%);
-  --soil: var(--sandbox-soil); --turf: #9e6e51; --ground-detail: #caa47e;
 }
 .world-3 {
   --stage-ink: #eef4dc; --title-accent: #a9d4b9; --card-top: #dcebe0; --shadow: #679486;
   --particle: #ceeece; --sky: linear-gradient(168deg, #182d2e, #254542 72%, #2e5349);
-  --soil: var(--signal-soil); --turf: #375e53; --ground-detail: #5d8273;
 }
 .scene-plane::before {
   content: ''; position: absolute; inset: 0; opacity: .2; pointer-events: none;
@@ -175,24 +155,23 @@
 .percent { min-width: 4ch; text-align: right; }
 
 .world-art, .landscape { position: absolute; inset: 0; pointer-events: none; }
-.sun { position: absolute; top: 16%; left: 55%; width: clamp(53px, 7.4cqw, 106px); transform: translateX(calc(var(--travel-x) * .09)); }
+.sun { position: absolute; top: 16%; left: 55%; width: clamp(53px, 7.4cqw, 106px); }
 .scenery-strip, .biome-rail { position: absolute; display: flex; bottom: var(--ground-height); }
 .scenery-tile, .biome-tile { position: relative; flex: none; width: max(100cqw, 750px); }
-.cloud-strip { inset: 0 auto var(--ground-height) 0; transform: translateX(calc(var(--travel-x) * .15)); }
+.cloud-strip { inset: 0 auto var(--ground-height) 0; }
 .cloud { position: absolute; height: auto; max-width: none; animation: cloud-drift 15s ease-in-out infinite alternate; }
 .cloud:nth-child(2n) { animation-delay: -7s; }
 @keyframes cloud-drift { to { translate: 18px 3px; } }
-.far-strip { height: 66%; transform: translateX(calc(var(--travel-x) * .24)); }
-.near-strip { height: 49%; transform: translateX(calc(var(--travel-x) * .38)); }
+.far-strip { height: 66%; }
+.near-strip { height: 49%; }
 .ridge, .biome-range { width: 100%; height: 100%; }
-.woods-strip { height: 30%; transform: translateX(calc(var(--travel-x) * .66)); }
+.woods-strip { height: 30%; }
 .pine, .brush, .grass { position: absolute; bottom: 0; max-width: none; }
 .pine { width: auto; }
 .brush { height: auto; }
-.grass-strip { transform: translateX(var(--travel-x)); }
 .sky-particles {
   position: absolute; inset: 48px 0 calc(var(--ground-height) + 12px);
-  color: var(--particle); transform: translateX(calc(var(--travel-x) * .041));
+  color: var(--particle);
 }
 .sky-particles > * { position: absolute; animation: twinkle 5s steps(4, end) var(--delay) infinite; }
 .sky-particles i { width: 3px; height: 3px; background: currentColor; opacity: .65; }
@@ -200,9 +179,9 @@
 .world-3 .sky-particles i { box-shadow: 0 0 9px #9bcab5; }
 @keyframes twinkle { 0%, 100% { opacity: .49; } 50% { opacity: 1; translate: 0 -5px; } }
 
-.biome-rail.distant { height: 60%; transform: translateX(calc(var(--travel-x) * .27)); }
-.biome-rail.foreground { height: 33%; transform: translateX(calc(var(--travel-x) * .67)); }
-.rainbow-arc { position: absolute; max-width: none; width: min(520px, 54cqw); top: 12%; left: 43%; opacity: .7; transform: translateX(calc(var(--travel-x) * .1)); }
+.biome-rail.distant { height: 60%; }
+.biome-rail.foreground { height: 33%; }
+.rainbow-arc { position: absolute; max-width: none; width: min(520px, 54cqw); top: 12%; left: 43%; opacity: .7; }
 .crystal { position: absolute; bottom: 0; width: auto; max-width: none; filter: drop-shadow(0 0 10px #e4ceff); }
 .crystal-shine { animation: crystal-pulse 4s steps(3, end) infinite alternate; }
 .crystal:nth-child(odd) .crystal-shine { animation-delay: -2s; }
@@ -220,26 +199,14 @@
 @keyframes prop-bob { to { translate: 0 -5px; } }
 .signal-tower {
   position: absolute; bottom: var(--ground-height); left: 58%; width: clamp(115px, 19cqw, 237px);
-  transform: translateX(calc(var(--travel-x) * .55));
+
 }
 .beacon-light { filter: drop-shadow(0 0 9px #a2dfbc); }
 .beacon-waves { animation: crystal-pulse 2s steps(4, end) infinite alternate; }
 .ground {
   position: absolute; inset: auto 0 0; height: var(--ground-height);
-  border-top: 3px solid var(--stage-ink);
-  background-color: var(--soil);
-  background-image:
-    linear-gradient(var(--turf), var(--turf)),
-    repeating-linear-gradient(90deg, transparent 0 7px, var(--turf) 7px 19px, transparent 19px 40px),
-    repeating-linear-gradient(90deg, transparent 0 29px, var(--ground-detail) 29px 36px, transparent 36px 74px),
-    repeating-linear-gradient(90deg, transparent 0 42px, var(--ground-detail) 42px 53px, transparent 53px 118px);
-  background-size: 100% 5px, 100% 8px, 100% 3px, 100% 4px;
-  background-repeat: no-repeat, repeat-x, repeat-x, repeat-x;
-  background-position: 0 0, var(--travel-x) 0, calc(var(--travel-x) + 6px) 16px, var(--travel-x) 28px;
+  overflow: hidden; background-color: var(--soil);
 }
-.world-1 .ground { border-top-color: #d6c0f0; box-shadow: 0 0 15px #b699dd; }
-.world-3 .ground { border-top-color: #98bbaa; }
-
 .scene-track, .story-scene { position: absolute; inset: 0; }
 .scene-track { z-index: 3; pointer-events: none; }
 .story-scene { transform: translate3d(var(--scene-x), 0, 0); }
@@ -274,50 +241,8 @@
   color: var(--green); border: 2px solid var(--green); background: var(--card-fill);
   box-shadow: 5px 5px 0 var(--shadow), 9px 10px 0 #203a3112;
 }
-.card-top {
-  display: flex; align-items: center; justify-content: space-between; gap: 5px;
-  min-height: 32px; padding: 4px 11px; border-bottom: 1px solid var(--green);
-  background: var(--card-top); font-size: 10px; font-weight: 500; letter-spacing: .08em; white-space: nowrap;
-}
-.card-top span:first-child { display: inline-flex; align-items: center; gap: 6px; }
-.card-top svg { width: 15px; height: 15px; flex: none; }
-.card-top span + span { color: #496454; font-size: 9px; }
-.card-body { padding: 15px; }
-.profile-main { display: flex; align-items: center; gap: 13px; }
-.portrait { width: clamp(60px, 6.8cqw, 86px); flex: none; border: 1px solid #668875; }
-.portrait svg { display: block; width: 100%; }
-.profile-main h3 { font: 400 clamp(10px, 1.05cqw, 13px)/1.4 var(--pixel); }
-.profile-main p { margin-top: 5px; font: 700 12px/1.35 var(--sans); }
-.ready { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 8px; color: #4b735d; }
-.ready i { width: 5px; height: 5px; background: #71a68a; }
 .skill-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 13px; }
 .skill-tags li { padding: 3px 5px; border: 1px solid var(--card-line); background: var(--card-top); font-size: 9px; line-height: 1.2; }
-.inventory { padding: 6px 13px; }
-.inventory li { display: flex; align-items: flex-start; gap: 8px; padding-block: 9px; font-family: var(--sans); font-size: 12px; }
-.inventory li + li { border-top: 1px solid var(--card-line); }
-.inventory li > span { padding: 1px 4px; background: var(--card-top); font: 500 9px/1.5 var(--mono); }
-.inventory strong { font-weight: 800; }
-.inventory p { margin-top: 2px; }
-.entry-art {
-  display: grid; height: 54px; place-items: center; margin-bottom: 10px; border: 1px solid var(--card-line);
-  background: radial-gradient(#203a3126 .7px, transparent .7px) 0 0 / 8px 8px, var(--card-top);
-}
-.entry-art .artifact { height: 49px; width: auto; animation: prop-bob 3.3s steps(4, end) infinite alternate; }
-.project-card .entry-art { height: 83px; }
-.project-card .entry-art .artifact { height: 72px; }
-.card-kicker { font-size: 9px; letter-spacing: .1em; font-weight: 500; color: #526459; }
-.entry-card h3 { margin-block: 7px; font: 400 clamp(9px, 1.07cqw, 14px)/1.5 var(--pixel); }
-.entry-copy { font: 700 12px/1.45 var(--sans); }
-.contact-list { padding-inline: 13px; }
-.contact-list > div { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 6px; align-items: center; min-height: 35px; }
-.contact-list > div + div { border-top: 1px solid var(--card-line); }
-.contact-list dt { font-size: 10px; font-weight: 500; }
-.contact-list dd { display: flex; flex-wrap: wrap; gap: 5px 10px; font: 700 12px/1.35 var(--sans); overflow-wrap: anywhere; }
-.contact-list dd span { color: #5a6a5f; }
-.contact-list a, .contact-list button { display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
-.contact-list a:hover, .contact-list button:hover { color: var(--sage); }
-.contact-list svg { width: 12px; height: 12px; margin-left: 4px; }
-
 .trail-sign {
   position: absolute; bottom: var(--ground-height); right: 8.1%; width: max-content; max-width: 165px; padding: 6px 9px 24px;
   color: var(--green); font-size: 9px;
@@ -492,12 +417,40 @@
   position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh;
   border: 0; box-shadow: none; background: var(--soil);
 }
-/* Browser chrome may reveal more floor, but does not resize the reading and
-   scenery plane. Keep this wrapper out of its own stacking context so the
+/* Keep the reading surface steady. Avoid a new stacking context so the
    header and jumping mascot retain their existing order around portal layers. */
 .scene-plane {
   position: relative; display: flex; flex-direction: column; flex: none;
   width: 100%; height: 100svh; min-height: 0; background: var(--sky);
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .game-screen.stage {
+    /* The home indicator sits within the earth, not underneath a second strip. */
+    --ground-height: max(clamp(16px, 2.2svh, 22px), calc(env(safe-area-inset-bottom, 0px) + 3px));
+  }
+  /* Finish the track inside its existing bounds when the app owns the
+     bottom inset. Hosts sampling the last row see the same cream as the
+     document. Full-bleed devices retain their textured home-indicator area. */
+  .game-screen .ground::after {
+    content: ''; position: absolute; inset: auto 0 0;
+    height: max(0px, calc(5px - env(safe-area-inset-bottom, 0px)));
+    background: var(--cream);
+    box-shadow: inset 0 2px 0 #273038;
+  }
+  .game-screen .scene-plane {
+    /* Let the ground, sign and runner follow the bottom edge as the browser
+       bars hide. Keep the reading area at the same height throughout. */
+    height: 100%;
+    padding-bottom: max(0px, calc(100dvh - 100svh));
+  }
+  /* Sky landmarks stay at their reading positions when the address bar
+     retracts. Only the base of the landscape follows the running surface. */
+  .game-screen .world-art :is(.sun, .rainbow-arc) { top: 16svh; }
+  .game-screen .world-art .cloud-strip { height: calc(100svh - var(--ground-height)); bottom: auto; }
+  .game-screen .world-art .sky-particles { height: calc(100svh - var(--ground-height) - 60px); bottom: auto; }
+  .game-screen .world-art .far-strip { height: 66svh; }
+  .game-screen .world-art .near-strip { height: 49svh; }
+  .game-screen .world-art .biome-rail.distant { height: 60svh; }
 }
 .game-screen .frame-width { width: min(1240px, calc(100% - clamp(20px, 7vw, 100px))); }
 .game-screen .masthead { position: relative; z-index: 12; background: var(--cream); color: var(--green); padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
@@ -569,21 +522,14 @@
 }
 .reading-title span { color: var(--title-accent); }
 .reading-intro .intro-copy { font: 700 clamp(14px, 1.3vw, 18px)/1.55 var(--sans); max-width: 46ch; }
-.reading-layout[inert] { visibility: hidden; }
+/* The warp supplies its own cover. Inert content can remain visible behind
+   it, avoiding a hard cut before the overlay reaches full opacity. */
+@media (prefers-reduced-motion: no-preference) {
+  .game-screen:not(.motion-off) .reading-layout { animation: read-in 145ms ease-out; }
+}
+@keyframes read-in { from { opacity: .62; } to { opacity: 1; } }
 .reading-panel { min-width: 0; }
 .reading-panel .story-card { width: 100%; max-width: 620px; margin-inline: auto; }
-.reading-panel .card-top { min-height: 30px; white-space: normal; }
-.reading-panel .card-body { display: grid; gap: 9px; padding: clamp(10px, 1.4vw, 18px); min-width: 0; }
-.reading-panel h3 { font: 800 clamp(17px, 1.8vw, 24px)/1.25 var(--sans); margin: 0; overflow-wrap: anywhere; }
-.reading-panel .entry-copy { font: 650 14px/1.45 var(--sans); overflow-wrap: anywhere; }
-.reading-panel .card-kicker { font: 650 11px/1.3 var(--mono); letter-spacing: .025em; overflow-wrap: anywhere; }
-.status-badge { display: inline-block; align-self: start; justify-self: start; background: var(--mint); color: var(--green); border: 1px solid #64927e; padding: 4px 7px; font: 800 11px/1.25 var(--sans); }
-.entry-heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.entry-heading > div:last-child { display: grid; gap: 3px; min-width: 0; justify-items: start; }
-.reading-panel .entry-art, .reading-panel .project-card .entry-art {
-  display: grid; place-items: center; float: none; flex: none; width: 65px; height: 56px; margin: 0;
-}
-.reading-panel .entry-art .artifact, .reading-panel .project-card .entry-art .artifact { height: 43px; width: auto; animation: none; }
 .detail-button {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; justify-self: start;
   min-height: 36px; color: var(--green); text-decoration: none; padding: 6px 10px;
@@ -596,14 +542,6 @@
 .portrait-placeholder { display: grid; place-content: center; text-align: center; height: 100%; gap: 8px; padding: 8px; color: var(--green); background: #e3ece2; }
 .portrait-placeholder > span { font: 400 22px/1 var(--pixel); }
 .portrait-placeholder small { font: 700 12px/1.3 var(--sans); }
-.profile-main { min-width: 0; align-items: center; }
-.profile-main > div:last-child { min-width: 0; }
-.profile-main .profile-role { font: 800 clamp(18px, 2.2vw, 28px)/1.2 var(--sans); margin-top: 7px; }
-.profile-main p { font: 650 13px/1.4 var(--sans); }
-.skill-preview, .full-skills { display: grid; gap: 10px; }
-.skill-preview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.skill-preview strong, .full-skills h3 { font: 800 13px/1.3 var(--sans); }
-.skill-preview .skill-tags, .full-skills .skill-tags { margin-top: 5px; }
 .skill-tags li { font: 700 11px/1.3 var(--sans); overflow-wrap: anywhere; }
 .screenshot { min-width: 0; margin: 0; display: grid; gap: 5px; }
 .preview-media, .actual-portrait { min-width: 0; position: relative; }
@@ -688,7 +626,7 @@
 }
 .dialog-header h2 { min-width: 0; font: 800 clamp(17px, 2.6vw, 22px)/1.3 var(--sans); overflow-wrap: anywhere; }
 .dialog-header .detail-button { flex: none; min-height: 42px; }
-.dialog-content { padding: 16px; display: grid; gap: 14px; }
+.dialog-content { padding: 22px; display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; font-weight: 550; }
 .dialog-content h3 { font-weight: 800; font-size: 16px; }
 .dialog-role { color: #416956; font-weight: 800; }
 .dialog-content a:not(.detail-button):not(.screenshot-frame) { text-decoration: underline; }
@@ -758,90 +696,8 @@
   .skill-preview strong { font-size: 11px; }
   .skill-preview .skill-tags li { font-size: 10px; padding: 2px 4px; }
 }
-@container reading (max-width: 740px) and (max-height: 520px) {
-  .reading-layout { gap: 5px; padding-block: 0 4px; }
-  .reading-title { font-size: clamp(15px, 5.2cqw, 27px); margin-block: 3px; }
-  .reading-intro .intro-copy { font-size: 12px; line-height: 1.28; }
-  .reading-panel .card-body { padding: 7px; gap: 5px; }
-  .reading-panel .card-top { min-height: 26px; padding-block: 3px; }
-  .reading-panel h3 { font-size: 15px; }
-  .reading-panel .entry-copy { font-size: 12px; line-height: 1.3; }
-  .reading-panel .screenshot { grid-template-columns: minmax(0, 44%) minmax(0, 1fr); align-items: center; gap: 7px; }
-  .reading-panel .screenshot-frame { max-height: 82px; }
-  .reading-panel .screenshot figcaption { font-size: 10px; line-height: 1.25; }
-  .reading-panel .detail-button { min-height: 30px; padding: 4px 7px; font-size: 11px; }
-  .reading-panel .contact-actions a, .reading-panel .contact-fallback button { min-height: 23px; }
-  .reading-panel .contact-list > div { min-height: 24px; }
-  .reading-panel .contact-list dd { font-size: 12px; }
-  .reading-panel .download-note { font-size: 10px; }
-  .reading-panel .resume-downloads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-  .reading-panel .resume-downloads .detail-button { width: 100%; padding-inline: 4px; }
-  .reading-panel .resume-downloads .summary-download, .reading-panel .resume-downloads .download-note { grid-column: 1 / -1; }
-}
-@media (max-height: 455px) and (min-width: 480px) {
-  .game-screen .game-shell { gap: 3px; padding-top: 4px; }
-  .game-screen .reading-layout { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 14px; }
-  .reading-title { font-size: clamp(15px, 3cqw, 27px); }
-  .game-screen .reading-intro .intro-copy { font-size: 12px; }
-  .reading-panel .screenshot { grid-template-columns: minmax(0, 40%) minmax(0,1fr); align-items: center; }
-  .reading-panel .screenshot-frame { max-height: 72px; }
-  .reading-panel .screenshot figcaption { font-size: 10px; }
-  .reading-panel .screenshot, .reading-panel .skill-preview { display: none; }
-  .reading-panel .actual-portrait { width: 61px; }
-  .reading-panel .card-body { gap: 4px; padding: 6px; }
-  .reading-panel .entry-heading { gap: 7px; }
-  .reading-panel .entry-art, .reading-panel .project-card .entry-art { width: 35px; height: 33px; }
-  .reading-panel .entry-art .artifact, .reading-panel .project-card .entry-art .artifact { height: 27px; }
-  .reading-panel .contact-actions, .reading-panel .resume-downloads a:not(.summary-download) { display: none; }
-  .reading-panel .contact-list > div { min-height: 23px; }
-}
 @media (max-width: 480px) { .full-skills { grid-template-columns: 1fr; } .dialog-header { padding: 10px; } .dialog-content { padding: 12px; } }
 
-/* The container excludes the measured header, HUD and reserved character lane.
-   These summaries adapt to the remaining reading space, including at browser zoom. */
-@container reading (max-height: 395px) {
-  .reading-layout { padding-block: 2px; }
-  .reading-panel .card-body { gap: 5px; padding: 8px; }
-  .reading-panel .screenshot-frame { max-height: min(105px, 26cqh); }
-  .reading-panel .skill-preview { gap: 5px; }
-  .reading-title { margin-block: 5px; }
-}
-@container reading (min-width: 741px) and (max-height: 620px) {
-  .reading-panel .screenshot {
-    grid-template-columns: minmax(0, 55%) minmax(0, 1fr); align-items: center; gap: 12px;
-  }
-  .reading-panel .screenshot-frame { max-height: min(185px, 30cqh); }
-  .reading-panel .screenshot figcaption { display: grid; justify-items: start; }
-}
-@container reading (min-width: 741px) and (max-height: 450px) {
-  .reading-intro .compact-summary { display: block; }
-  .reading-panel :is(.entry-card, .system-card, .training-card):has(.screenshot) .entry-copy { display: none; }
-  .reading-panel .screenshot-frame { max-height: min(108px, 26cqh); }
-}
-@container reading (max-width: 740px) and (max-height: 395px) {
-  .reading-intro .intro-copy { display: none; }
-  .reading-panel .skill-preview > :nth-child(n + 3) { display: none; }
-  .reading-panel .entry-copy { display: none; }
-  .reading-panel .contact-actions, .reading-panel .resume-downloads { display: none; }
-  .reading-panel .screenshot { grid-template-columns: minmax(0, 49%) 1fr; gap: 8px; align-items: center; }
-  .reading-panel .screenshot figcaption { align-content: start; }
-}
-@container reading (max-width: 740px) and (min-height: 396px) and (max-height: 600px) {
-  .reading-panel .screenshot-frame { max-height: min(128px, 21cqh); }
-}
-@container reading (max-width: 320px) and (max-height: 320px) {
-  .reading-panel :is(.system-card, .project-card) .screenshot { grid-template-columns: minmax(0, 35%) minmax(0, 1fr); }
-  .reading-panel .system-card .card-body { padding-block: 5px; }
-}
-@container reading (max-height: 235px) {
-  .reading-intro .intro-copy, .reading-panel .entry-copy, .reading-panel .skill-preview,
-  .reading-panel .contact-actions, .reading-panel .resume-downloads, .reading-panel .screenshot { display: none; }
-  .reading-layout { align-content: center; gap: 5px; }
-  .reading-panel .actual-portrait { width: 49px; }
-  .reading-panel .card-body { gap: 4px; }
-  .reading-panel .profile-main p:not(.profile-role) { display: none; }
-  .reading-panel .card-top { min-height: 20px; padding-block: 2px; }
-}
 @media (max-height: 455px) {
   .game-screen.stage { --character-size: clamp(40px, 12svh, 56px); --jump-clearance: 26px; }
   .game-screen:has(.endpoint-return) .contact-card .card-body { padding-block: 5px; }
@@ -886,45 +742,10 @@
 }
 @keyframes trail-nudge { 50% { transform: translateY(-3px); } }
 .game-screen:not(.motion-off) .trail-board svg { animation: trail-nudge 1.3s steps(3,end) infinite; }
-.entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.entry-actions button + button { background: var(--card-top); border-color: var(--green); }
-.workplace-project .skill-tags { margin-top: 0; }
-.app-trail { display: grid; gap: 0; }
-.app-trail li {
-  display: flex; align-items: center; gap: 10px;
-  border-top: 1px solid var(--card-line); padding: 6px 0;
-  font: 750 14px/1.22 var(--sans);
-}
-.app-trail li > span {
-  color: var(--title-accent); background: var(--card-top);
-  padding: 4px 6px; font: 500 11px/1 var(--mono);
-}
 @media (max-width: 760px) {
   .trail-post { left: 73%; }
   .trail-board { padding: 4px 7px; gap: 6px; }
-  .trail-board b { font-size: 10px; padding: 3px; }
   .trail-post::after { height: 14px; }
-  .reading-layout:has(.system-card) .intro-copy { display: none; }
-  .app-trail li { font-size: 13px; }
-  .entry-actions .detail-button { padding-inline: 7px; }
-}
-@container reading (max-height: 470px) {
-  .app-trail li { font-size: 12px; padding: 3px 0; gap: 6px; }
-  .app-trail li > span { font-size: 10px; padding: 2px 4px; }
-  .reading-panel .workplace-project .entry-copy { display: none; }
-}
-@container reading (max-height: 310px) {
-  .reading-panel .workplace-project .skill-tags { display: none; }
-  .reading-panel .entry-actions .detail-button { min-height: 28px; padding: 3px 5px; font-size: 11px; }
-}
-@container reading (max-height: 230px) {
-  .reading-panel .app-trail, .reading-panel .system-card .status-badge { display: none; }
-}
-
-@container reading (max-width: 740px) and (min-height: 310px) and (max-height: 395px) {
-  .reading-panel .system-card .entry-copy { display: block; }
-  .reading-panel .system-card .screenshot figcaption span { display: none; }
-  .reading-panel .system-card .screenshot-frame { max-height: 60px; }
 }
 @media (max-height: 355px) and (min-width: 480px) {
   .game-screen .game-shell { grid-template-rows: minmax(0,1fr); }
