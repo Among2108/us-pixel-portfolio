@@ -163,7 +163,7 @@ function ContactCard({ open }: { open: OpenDetail }) {
   return <aside className="story-card contact-card" aria-label="Contact details">
     <div className="contact-identity"><Icon name="signal" /> Aslan Promjit</div>
     <ContactInfo />
-    <button className="text-action more-contact" onClick={() => open('contact')}>Links & résumés</button>
+    <button className="text-action more-contact" onClick={() => open('contact')}>Links & CV</button>
   </aside>
 }
 

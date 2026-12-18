@@ -98,7 +98,6 @@ export type PortfolioImage = {
 
 const availableResumes: Record<string, string> = {
   'resume-en': 'Aslan_Promjit_Resume_EN.pdf',
-  'resume-th': 'Aslan_Promjit_Resume_TH.pdf',
 }
 
 function image(id: string, caption: string, alt: string, kind: PortfolioImage['kind'] = 'screenshot'): PortfolioImage {
@@ -120,7 +119,6 @@ export const portraitImage = image('aslan', 'Portrait of Aslan Promjit.', 'Portr
 export const portraitSrc = portraitImage.preview?.src
 export const resumeFiles = [
   { id: 'resume-en', label: 'English CV', expectedFilename: 'Aslan_Promjit_Resume_EN.pdf' },
-  { id: 'resume-th', label: 'เรซูเม่ภาษาไทย', expectedFilename: 'Aslan_Promjit_Resume_TH.pdf' },
 ].map(file => ({
   ...file,
   src: availableResumes[file.id] ? `/resume/${availableResumes[file.id]}` : undefined,
